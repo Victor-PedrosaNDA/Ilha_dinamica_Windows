@@ -7,7 +7,18 @@ const {
   safeStorage,
   Notification,
 } = require('electron');
+
+// Hot-reload em desenvolvimento — instale com: npm install --save-dev electron-reload
+if (!app.isPackaged) {
+  try {
+    require('electron-reload')(__dirname, {
+      electron: require('electron'),
+      hardResetMethod: 'exit',
+    });
+  } catch {}
+}
 const { spawn } = require('node:child_process');
+const { WindowsNotificationReader } = require('./notification-reader');
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -16,11 +27,14 @@ const crypto = require('node:crypto');
 let island;
 let resizeTimer = null;
 let notificationBridge = null;
+let notificationReader = null;
 let notificationStartupTimer = null;
 let notificationAccessStatus = 'disabled';
 const collapsed = { width: 370, height: 76 };
-const expanded = { width: 520, height: 570 };
+const expanded = { width: 520, height: 720 };
 const tucked = { width: 76, height: 14 };
+const ISLAND_TOP_OFFSET = 0; // colada na barra superior do notebook
+const COLLAPSE_SETTLE_MS = 620; // tempo da animação CSS de recolher antes de encolher a janela
 const spotifyScopes = 'user-read-playback-state user-modify-playback-state';
 const spotifyRedirectUri = 'http://127.0.0.1:43821/callback';
 
@@ -95,6 +109,14 @@ function handleBridgeMessage(message) {
   if (message.type === 'state') {
     if (notificationStartupTimer) clearTimeout(notificationStartupTimer);
     notificationStartupTimer = null;
+    // A ponte nativa só funciona com o app instalado como MSIX. Sem isso, lê o banco local.
+    if (['package-required', 'error'].includes(message.status) && !notificationReader?.running) {
+      logNotificationDiagnostic('bridge-fallback', message.status);
+      if (notificationBridge && !notificationBridge.killed) notificationBridge.kill();
+      notificationBridge = null;
+      startNotificationReader();
+      return;
+    }
     reportNotificationStatus(message.status || 'error', message.body || '');
     return;
   }
@@ -115,11 +137,25 @@ function handleBridgeMessage(message) {
       source: isWhatsapp ? 'WhatsApp' : 'Gmail · Opera',
       title: String(message.title || '').slice(0, 140),
       body: String(message.body || '').slice(0, 360),
+      backlog: Boolean(message.backlog),
     });
   }
 }
 
+function startNotificationReader() {
+  if (notificationReader?.running) return notificationAccessStatus;
+  reportNotificationStatus('starting');
+  notificationReader = new WindowsNotificationReader({
+    onState: ({ status, detail }) => reportNotificationStatus(status, detail || ''),
+    onNotification: (notification) => handleBridgeMessage({ type: 'notification', ...notification }),
+    log: logNotificationDiagnostic,
+  });
+  notificationReader.start();
+  return notificationAccessStatus;
+}
+
 function startNotificationBridge() {
+  if (notificationReader?.running) return notificationAccessStatus;
   if (notificationBridge && !notificationBridge.killed) return notificationAccessStatus;
   const bridgePath = app.isPackaged
     ? path.join(process.resourcesPath, 'notification-bridge', 'IlhaNotificationBridge.exe')
@@ -130,10 +166,9 @@ function startNotificationBridge() {
         'publish',
         'IlhaNotificationBridge.exe',
       );
-  if (!fs.existsSync(bridgePath)) {
-    reportNotificationStatus('bridge-missing', 'Compile a ponte de notificações antes de ativar.');
-    return notificationAccessStatus;
-  }
+  // Em desenvolvimento (npm start) ou sem a ponte compilada, usa o leitor do banco de
+  // notificações do Windows, que não exige MSIX nem .NET.
+  if (!app.isPackaged || !fs.existsSync(bridgePath)) return startNotificationReader();
 
   reportNotificationStatus('starting');
   logNotificationDiagnostic('launch', `packaged=${app.isPackaged}; path=${bridgePath}`);
@@ -197,6 +232,8 @@ function startNotificationBridge() {
 function stopNotificationBridge() {
   if (notificationBridge && !notificationBridge.killed) notificationBridge.kill();
   notificationBridge = null;
+  if (notificationReader) notificationReader.stop();
+  notificationReader = null;
   reportNotificationStatus('disabled');
 }
 
@@ -442,8 +479,8 @@ ipcMain.handle('notifications:activate', () => {
   const preferences = readNotificationPreferences();
   if (!preferences.gmail && !preferences.whatsapp) return { status: 'select-source' };
   if (
-    notificationBridge &&
-    !notificationBridge.killed &&
+    (notificationReader?.running ||
+      (notificationBridge && !notificationBridge.killed)) &&
     notificationAccessStatus !== 'permission-denied'
   ) {
     return { status: notificationAccessStatus };
@@ -460,7 +497,7 @@ function resizeIsland(isExpanded, tuckedAway = false) {
   const size = tuckedAway ? tucked : isExpanded ? expanded : collapsed;
   const target = {
     x: Math.round(display.bounds.x + (display.bounds.width - size.width) / 2),
-    y: display.bounds.y,
+    y: display.bounds.y + ISLAND_TOP_OFFSET,
     width: size.width,
     height: size.height,
   };
@@ -472,23 +509,16 @@ function resizeIsland(isExpanded, tuckedAway = false) {
   )
     return;
 
-  const start = { x: current.x, y: current.y, width: current.width, height: current.height };
-  const beganAt = Date.now();
-  const duration = 280;
-  const animate = () => {
-    if (!island || island.isDestroyed()) return;
-    const progress = Math.min(1, (Date.now() - beganAt) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    island.setBounds({
-      x: Math.round(start.x + (target.x - start.x) * eased),
-      y: target.y,
-      width: Math.round(start.width + (target.width - start.width) * eased),
-      height: Math.round(start.height + (target.height - start.height) * eased),
-    });
-    if (progress < 1) resizeTimer = setTimeout(animate, 16);
-    else resizeTimer = null;
+  // A animação visual é feita em CSS dentro da página. A janela só precisa
+  // acompanhar: cresce na hora (para a ilha ter espaço) e encolhe depois que
+  // a animação de recolher termina.
+  const grows = target.width > current.width || target.height > current.height;
+  const apply = () => {
+    resizeTimer = null;
+    if (island && !island.isDestroyed()) island.setBounds(target);
   };
-  animate();
+  if (grows) apply();
+  else resizeTimer = setTimeout(apply, COLLAPSE_SETTLE_MS);
 }
 
 app.whenReady().then(() => {
@@ -504,7 +534,7 @@ app.whenReady().then(() => {
   island = new BrowserWindow({
     ...collapsed,
     x: Math.round(display.bounds.x + (display.bounds.width - collapsed.width) / 2),
-    y: display.bounds.y,
+    y: display.bounds.y + ISLAND_TOP_OFFSET,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -513,6 +543,7 @@ app.whenReady().then(() => {
     minimizable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
+    hasShadow: false,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -522,7 +553,10 @@ app.whenReady().then(() => {
   });
   island.setAlwaysOnTop(true, 'screen-saver');
   island.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
-  ipcMain.on('island:expanded', (_event, value) => resizeIsland(Boolean(value)));
+  ipcMain.handle('island:expanded', (_event, value) => {
+    resizeIsland(Boolean(value));
+    return true;
+  });
   ipcMain.on('island:hide', () => resizeIsland(false, true));
   ipcMain.on('island:restore', () => resizeIsland(false));
   ipcMain.on('app:quit', () => app.quit());
@@ -534,6 +568,14 @@ app.whenReady().then(() => {
   });
   island.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   island.once('ready-to-show', () => island.show());
+
+  // Auto-reload do renderer quando CSS/HTML/JS mudar
+  if (!app.isPackaged) {
+    const chokidar = require('chokidar');
+    chokidar.watch(path.join(__dirname, 'renderer'), { ignoreInitial: true }).on('change', () => {
+      if (island && !island.isDestroyed()) island.webContents.reloadIgnoringCache();
+    });
+  }
   const notificationPreferences = readNotificationPreferences();
   if (notificationPreferences.gmail || notificationPreferences.whatsapp) startNotificationBridge();
 });

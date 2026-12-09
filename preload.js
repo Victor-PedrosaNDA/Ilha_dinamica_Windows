@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ilha', {
   version: '0.1.4',
-  setExpanded: (expanded) => ipcRenderer.send('island:expanded', Boolean(expanded)),
+  setExpanded: (expanded) => ipcRenderer.invoke('island:expanded', Boolean(expanded)),
   hideIsland: () => ipcRenderer.send('island:hide'),
   restoreIsland: () => ipcRenderer.send('island:restore'),
   quitApp: () => ipcRenderer.send('app:quit'),

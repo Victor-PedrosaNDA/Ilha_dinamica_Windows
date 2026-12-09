@@ -166,13 +166,24 @@ function animateProgress() {
   requestAnimationFrame(animateProgress);
 }
 requestAnimationFrame(animateProgress);
-function setExpanded(value) {
+let expandToken = 0;
+function setExpanded(value, force = false) {
   if (islandHidden) return;
   const next = Boolean(value);
-  if (next === expanded) return;
+  if (next === expanded && !(force && next && !island.classList.contains('expanded'))) return;
   expanded = next;
-  island.classList.toggle('expanded', expanded);
-  window.ilha?.setExpanded(expanded);
+  if (next) {
+    // Primeiro a janela cresce (instantâneo), depois a animação CSS começa.
+    const token = ++expandToken;
+    const start = () => {
+      if (expanded && token === expandToken) island.classList.add('expanded');
+    };
+    Promise.resolve(window.ilha?.setExpanded(true)).then(start, start);
+  } else {
+    expandToken++;
+    island.classList.remove('expanded');
+    window.ilha?.setExpanded(false);
+  }
 }
 function hideIsland() {
   islandHidden = true;
@@ -203,18 +214,47 @@ document.querySelector('#restore-island').addEventListener('click', (event) => {
   event.stopPropagation();
   restoreIsland();
 });
+function getAppIcon(source) {
+  const s = (source || '').toLowerCase();
+  if (s.includes('whatsapp')) {
+    return { emoji: '💬', color: '#25D366', label: 'WhatsApp' };
+  }
+  if (s.includes('gmail') || s.includes('opera')) {
+    return { emoji: '✉', color: '#EA4335', label: 'Gmail' };
+  }
+  return { emoji: '🔔', color: '#888', label: source };
+}
+
 function showTimedAlert(title, body, source = 'Temporizador', showSystemNotification = true) {
   const returnToHiddenState = islandHidden;
   const banner = document.querySelector('#attention-banner');
-  document.querySelector('#attention-source').textContent = source;
+
+  // Ícone do app
+  const appInfo = getAppIcon(source);
+  const iconEl = document.querySelector('#attention-app-icon');
+  iconEl.textContent = appInfo.emoji;
+  iconEl.style.background = appInfo.color;
+
+  // Remetente e conteúdo
+  document.querySelector('#attention-source').textContent = appInfo.label;
+
+  // Horário da notificação
+  const now = new Date();
+  document.querySelector('#attention-time').textContent = now.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  // title = remetente (ex: "João Silva"), body = mensagem
   document.querySelector('#attention-title').textContent = title;
   document.querySelector('#attention-body').textContent = body;
+
   banner.hidden = false;
   const message = document.querySelector('#timer-message');
   message.hidden = true;
   if (islandHidden) restoreIsland();
-  setExpanded(true);
-  autoExpandUntil = Date.now() + 7000;
+  autoExpandUntil = Date.now() + 8000;
+  setExpanded(true, true);
   if (showSystemNotification) window.ilha?.notify(title, body);
   clearTimeout(autoCollapseTimer);
   autoCollapseTimer = setTimeout(() => {
@@ -223,7 +263,7 @@ function showTimedAlert(title, body, source = 'Temporizador', showSystemNotifica
     message.hidden = true;
     if (returnToHiddenState) hideIsland();
     else setExpanded(false);
-  }, 7000);
+  }, 8000);
 }
 const gmailNotificationToggle = document.querySelector('#notify-gmail'),
   whatsappNotificationToggle = document.querySelector('#notify-whatsapp'),
@@ -233,6 +273,7 @@ function renderNotificationStatus(status, detail = '') {
     disabled: 'Alertas desativados.',
     starting: 'Iniciando a leitura de notificações…',
     allowed: 'Permissão ativa. Aguardando novos avisos.',
+    reading: 'Pronto. Aguardando novas mensagens do WhatsApp e do Gmail.',
     'permission-required': 'Autorize o acesso na janela do Windows.',
     'permission-denied': 'A permissão foi negada. Tente autorizar novamente.',
     'package-required': 'Instale a versão MSIX da Ilha para ativar esse recurso.',
@@ -249,7 +290,11 @@ function renderNotificationStatus(status, detail = '') {
     ['error', 'permission-denied', 'package-required', 'bridge-missing'].includes(status),
   );
   document.querySelector('#messages-preview-state').textContent =
-    status === 'allowed' ? 'Ativas' : status === 'disabled' ? 'Desativadas' : 'Configurar';
+    status === 'allowed' || status === 'reading'
+      ? 'Ativas'
+      : status === 'disabled'
+        ? 'Desativadas'
+        : 'Configurar';
 }
 async function saveNotificationChoices() {
   const preferences = await window.ilha.configureNotifications({
@@ -280,9 +325,78 @@ document.querySelector('#activate-notifications').addEventListener('click', asyn
   }
 });
 window.ilha.onNotificationStatus(({ status, detail }) => renderNotificationStatus(status, detail));
-window.ilha.onNotification(({ source, title, body }) =>
-  showTimedAlert(title || 'Nova mensagem', body || '', source || 'Notificação', false),
-);
+document.querySelector('#messages-head').addEventListener('click', (event) => {
+  const card = document.querySelector('#messages-card');
+  const open = card.dataset.open !== 'true';
+  card.dataset.open = String(open);
+  event.currentTarget.setAttribute('aria-expanded', String(open));
+});
+const inboxItems = [];
+const inboxEl = document.querySelector('#inbox'),
+  inboxList = document.querySelector('#inbox-list'),
+  inboxCount = document.querySelector('#inbox-count'),
+  inboxBody = document.querySelector('#inbox-body'),
+  inboxToggle = document.querySelector('#inbox-toggle'),
+  inboxEmpty = document.querySelector('#inbox-empty');
+inboxToggle.addEventListener('click', () => {
+  inboxBody.hidden = !inboxBody.hidden;
+  inboxToggle.setAttribute('aria-expanded', String(!inboxBody.hidden));
+});
+function renderInbox() {
+  const unread = inboxItems.filter((item) => !item.read);
+  inboxCount.textContent = `Ver mensagens não lidas (${unread.length})`;
+  inboxEmpty.textContent = inboxItems.length ? 'Tudo lido.' : 'Nenhuma mensagem ainda.';
+  inboxEmpty.hidden = unread.length > 0;
+  const badge = document.querySelector('#messages-badge');
+  badge.textContent = String(unread.length);
+  badge.hidden = unread.length === 0;
+  inboxList.replaceChildren(
+    ...inboxItems
+      .filter((item) => !item.read)
+      .slice(0, 12)
+      .map((item) => {
+      const li = document.createElement('li');
+      li.className = item.read ? 'read' : '';
+      const head = document.createElement('strong');
+      head.textContent = `${getAppIcon(item.source).emoji} ${item.title}`;
+      const text = document.createElement('span');
+      text.textContent = item.body;
+      const time = document.createElement('small');
+      time.textContent = item.time;
+      const foot = document.createElement('div');
+      foot.className = 'inbox-foot';
+      foot.append(time);
+      if (!item.read) {
+        const mark = document.createElement('button');
+        mark.type = 'button';
+        mark.className = 'inbox-mark';
+        mark.textContent = '✓ lida';
+        mark.title = 'Marcar como lida';
+        mark.addEventListener('click', () => {
+          item.read = true;
+          renderInbox();
+        });
+        foot.append(mark);
+      }
+      li.append(head, text, foot);
+      return li;
+    }),
+  );
+}
+renderInbox();
+window.ilha.onNotification(({ source, title, body, backlog }) => {
+  inboxItems.unshift({
+    source: source || 'Notificação',
+    title: title || 'Nova mensagem',
+    body: body || '',
+    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    read: false,
+  });
+  inboxItems.length = Math.min(inboxItems.length, 30);
+  renderInbox();
+  if (backlog) return;
+  showTimedAlert(title || 'Nova mensagem', body || '', source || 'Notificação', false);
+});
 window.ilha
   .notificationSettings()
   .then((settings) => {
@@ -413,8 +527,33 @@ function showStatus(message, error = false) {
   status.textContent = message;
   status.classList.toggle('error', error);
 }
+const spotifyChip = document.querySelector('#spotify-chip');
+const spotifyCard = document.querySelector('#spotify-card');
+let spotifyCardOpen = false;
+function setSpotifyChip(state) {
+  const labels = { connected: 'Conectado', disconnected: 'Desconectado', offline: 'Offline' };
+  spotifyChip.dataset.state = state;
+  document.querySelector('#spotify-chip-label').textContent = labels[state];
+  spotifyChip.setAttribute('aria-label', `Spotify: ${labels[state].toLowerCase()}`);
+}
+function updateSpotifyCard() {
+  // Conectado: o cartão fica escondido (só o selo ao lado do título). Desconectado: aparece para conectar.
+  spotifyCard.hidden = spotifyConnected && !spotifyCardOpen;
+}
+spotifyChip.addEventListener('click', (event) => {
+  event.stopPropagation();
+  if (!spotifyConnected) {
+    document.querySelector('#client-id').focus();
+    return;
+  }
+  spotifyCardOpen = !spotifyCardOpen;
+  updateSpotifyCard();
+});
 function setSpotifyConnected(value) {
   spotifyConnected = value;
+  if (!value) spotifyCardOpen = false;
+  setSpotifyChip(value ? 'connected' : 'disconnected');
+  updateSpotifyCard();
   const preview = document.querySelector('#spotify-preview');
   preview.style.display = value ? 'block' : 'none';
   document.querySelector('#connect-form').style.display = value ? 'none' : 'flex';
@@ -460,11 +599,14 @@ async function refreshTrack() {
     playback.playing = track.isPlaying;
     playback.syncedAt = performance.now();
     const toggle = document.querySelector('#play-toggle');
-    toggle.textContent = track.isPlaying ? 'Ⅱ' : '▶';
+    toggle.textContent = track.isPlaying ? '❚❚' : '▶';
     toggle.setAttribute('aria-label', track.isPlaying ? 'Pausar' : 'Reproduzir');
     toggle.title = track.isPlaying ? 'Pausar' : 'Reproduzir';
+    setSpotifyChip('connected');
     showStatus('');
   } catch (error) {
+    if (/fetch failed|network|timeout|ECONN|ENOTFOUND|EAI_AGAIN/i.test(String(error.message)))
+      setSpotifyChip('offline');
     showStatus(error.message, true);
   }
 }
@@ -549,6 +691,8 @@ let locating = false;
 function showWeather(data, fromCache = false) {
   document.querySelector('#temperature').textContent = `${Math.round(data.temperature)}°`;
   document.querySelector('#weather-desc').textContent = `${data.description} · Open-Meteo`;
+  document.querySelector('#weather-chip-temp').textContent = `${Math.round(data.temperature)}°`;
+  document.querySelector('#weather-chip-desc').textContent = data.description;
   const when = new Date(data.updatedAt).toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',

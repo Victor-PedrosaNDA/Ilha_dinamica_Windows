@@ -11,42 +11,31 @@
       <div class="row">
         <div class="cover" id="cover">♫</div>
         <div class="track">
-          <div class="title" id="title">Ilha</div>
+          <div class="title-line">
+            <div class="title" id="title">Ilha</div>
+            <button
+              class="spotify spotify-chip"
+              id="spotify-chip"
+              type="button"
+              title="Spotify"
+              aria-label="Spotify: desconectado"
+              data-state="disconnected"
+            >
+              <span class="spotify-chip-name">Spotify</span
+              ><span class="spotify-dot"></span
+              ><span class="spotify-chip-label" id="spotify-chip-label">Desconectado</span>
+            </button>
+          </div>
           <div class="artist" id="artist">Conecte o Spotify para começar</div>
-        </div>
-        <span class="spotify" title="Spotify" aria-label="Spotify"
-          ><span class="spotify-dot"></span
-        ></span>
-        <div class="controls">
-          <button
-            class="media-control"
-            id="previous"
-            aria-label="Música anterior"
-            title="Música anterior"
-          >
-            ⏮
-          </button>
-          <button
-            class="media-control primary"
-            id="play-toggle"
-            aria-label="Reproduzir"
-            title="Reproduzir"
-          >
-            ▶
-          </button>
-          <button
-            class="media-control"
-            id="next"
-            aria-label="Próxima música"
-            title="Próxima música"
-          >
-            ⏭
-          </button>
         </div>
         <div class="local-time-chip" title="Horário local">
           <div class="local-time-values">
             <span class="local-clock" id="local-clock">--:--</span
-            ><span class="local-date" id="local-date">Carregando data…</span>
+            ><span class="local-date" id="local-date">Carregando data…</span
+            ><button class="weather-chip" id="weather-chip" type="button" title="Clima — clique para trocar a cidade" aria-expanded="false">
+  <span class="weather-chip-temp" id="weather-chip-temp">--°</span
+  ><span class="weather-chip-desc" id="weather-chip-desc">Clima</span>
+</button>
           </div>
         </div>
         <button
@@ -71,12 +60,20 @@
       <div class="progress-meta"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
       <div class="bar"><span id="progress"></span></div>
       <div class="extras">
+        <div class="controls">
+          <button class="media-control" id="previous" aria-label="Música anterior" title="Música anterior">⏮</button>
+          <button class="media-control primary" id="play-toggle" aria-label="Reproduzir" title="Reproduzir">▶</button>
+          <button class="media-control" id="next" aria-label="Próxima música" title="Próxima música">⏭</button>
+        </div>
         <div class="attention-banner" id="attention-banner" aria-live="polite" hidden>
-          <span class="attention-dot"></span>
+          <div class="attention-app-icon" id="attention-app-icon" aria-hidden="true"></div>
           <div class="attention-copy">
-            <span class="attention-source" id="attention-source">Notificação</span
-            ><strong class="attention-title" id="attention-title"></strong
-            ><span class="attention-body" id="attention-body"></span>
+            <div class="attention-header">
+              <span class="attention-source" id="attention-source">Notificação</span>
+              <span class="attention-time" id="attention-time"></span>
+            </div>
+            <strong class="attention-title" id="attention-title"></strong>
+            <span class="attention-body" id="attention-body"></span>
           </div>
         </div>
         <div class="shape-picker" id="shape-picker">
@@ -202,13 +199,18 @@
             </div>
           </div>
         </div>
-        <section class="feature-card messages-card" id="messages-card">
-          <div class="feature-head">
+        <section class="feature-card messages-card" id="messages-card" data-open="false">
+          <button class="feature-head messages-head" id="messages-head" type="button" aria-expanded="false" aria-controls="messages-body">
             <div class="feature-heading">
               <span class="feature-icon">✉</span><span>Notificações</span>
+              <span class="messages-badge" id="messages-badge" hidden>0</span>
             </div>
-            <span class="feature-state" id="messages-preview-state">Desativadas</span>
-          </div>
+            <span class="messages-head-right"
+              ><span class="feature-state" id="messages-preview-state">Desativadas</span
+              ><span class="messages-chevron" aria-hidden="true">⌄</span></span
+            >
+          </button>
+          <div class="messages-body" id="messages-body"><div class="messages-body-inner">
           <div class="message-sources">
             <label class="message-source-option"
               ><input id="notify-gmail" type="checkbox" /><span>Gmail · Opera</span></label
@@ -224,6 +226,18 @@
               >Escolha quais avisos a Ilha deve mostrar.</span
             >
           </div>
+          <div class="inbox" id="inbox">
+            <button class="inbox-toggle" id="inbox-toggle" type="button" aria-expanded="false">
+              <span id="inbox-count">Ver mensagens não lidas (0)</span><span>▾</span>
+            </button>
+            <div class="inbox-body" id="inbox-body" hidden>
+              <div class="inbox-head">
+                <span id="inbox-empty">Nenhuma mensagem ainda.</span>
+              </div>
+              <ul class="inbox-list" id="inbox-list"></ul>
+            </div>
+          </div>
+          </div></div>
         </section>
         <section class="feature-card spotify-card" id="spotify-card">
           <div class="spotify-head">
@@ -260,7 +274,7 @@
           </div>
           <div class="status" id="spotify-status" role="status"></div>
         </section>
-        <section class="feature-card weather-card" id="weather-card">
+        <section class="feature-card weather-card" id="weather-card" hidden>
           <div class="feature-head">
             <div class="feature-heading"><span class="feature-icon">☼</span><span>Clima</span></div>
             <span class="feature-state" id="weather-preview-state">Sua localização</span>

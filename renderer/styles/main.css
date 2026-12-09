@@ -11,26 +11,27 @@ body {
   background: transparent;
   color: #f6f6f8;
   font:
-    13px/1.35 'Segoe UI',
-    system-ui,
-    sans-serif;
+    13px/1.35 -apple-system, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue',
+    'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
 }
 
 .island {
   position: relative;
   width: 100%;
   min-height: 74px;
-  padding: 8px 12px 7px;
-  border: 1px solid #ffffff1b;
+  padding: 8px 14px 7px;
+  border: 1px solid #ffffff0d;
   border-top: 0;
-  border-radius: 0 0 22px 22px;
-  background: #07080df7;
+  border-radius: 0 0 26px 26px;
+  background: #000000f5;
   box-shadow:
-    0 12px 34px #0008,
-    inset 0 1px #ffffff0b;
+    0 16px 40px #000a,
+    inset 0 1px #ffffff09;
   transition:
-    border-radius 0.28s ease,
-    box-shadow 0.28s ease;
+    border-radius 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s ease;
   overflow: hidden;
 }
 
@@ -38,19 +39,18 @@ body {
   content: '';
   position: absolute;
   top: 0;
-  left: 8%;
-  right: 8%;
-  height: 2px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
   background: linear-gradient(
     90deg,
     transparent,
-    #74d8ff 24%,
-    #e4ccff 50%,
-    #74d8ff 76%,
+    #ffffff22 30%,
+    #ffffff44 50%,
+    #ffffff22 70%,
     transparent
   );
-  box-shadow: 0 0 15px #7bcfffaa;
-  animation: led 3s ease-in-out infinite;
+  opacity: 0.6;
 }
 
 @keyframes led {
@@ -71,16 +71,17 @@ body {
 }
 
 .cover {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 10px;
   background: linear-gradient(145deg, #e8a45c, #893f72 55%, #171a30);
   font-size: 16px;
   flex: none;
   background-size: cover;
   background-position: center;
+  box-shadow: 0 2px 8px #0006;
 }
 
 .track {
@@ -96,13 +97,16 @@ body {
 }
 
 .title {
-  font-weight: 650;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.02em;
 }
 
 .artist {
-  color: #999da8;
+  color: #ffffff55;
   font-size: 11px;
-  margin-top: 2px;
+  margin-top: 1px;
+  letter-spacing: -0.01em;
 }
 
 .spotify {
@@ -143,7 +147,14 @@ button:disabled {
 .controls {
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 0;
+  margin-top: -2px;
+  width: 100%;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
 
 .progress-meta {
@@ -159,7 +170,7 @@ button:disabled {
 .bar {
   height: 2px;
   margin: 2px 3px 0;
-  background: #ffffff20;
+  background: #ffffff18;
   border-radius: 9px;
   overflow: hidden;
 }
@@ -169,9 +180,8 @@ button:disabled {
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #1ed760, #8ee6ff);
+  background: #ffffff;
   border-radius: 9px;
-  box-shadow: 0 0 9px #1ed76066;
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
@@ -185,8 +195,8 @@ button:disabled {
   width: 5px;
   height: 6px;
   border-radius: 50%;
-  background: #e8fff4;
-  box-shadow: 0 0 8px #1ed760;
+  background: #fff;
+  box-shadow: 0 0 6px #ffffff88;
 }
 
 .extras {
@@ -446,7 +456,7 @@ button:focus-visible {
   gap: 4px;
 }
 
-.controls button:not(.play) {
+.controls button:not(.play):not(.media-control) {
   border: 1px solid #ffffff12;
   border-radius: 9px;
   background: #ffffff08;
@@ -454,7 +464,7 @@ button:focus-visible {
   font-size: 13px;
 }
 
-.controls button:not(.play):hover {
+.controls button:not(.play):not(.media-control):hover {
   border-color: #ffffff28;
   background: #ffffff17;
   color: #fff;
@@ -579,7 +589,7 @@ button:disabled:hover {
   box-shadow: 0 0 10px #1ed760aa;
 }
 
-.controls {
+.controls:not(:has(.media-control)) {
   gap: 3px;
   padding: 2px;
   border: 1px solid #ffffff14;
@@ -588,7 +598,7 @@ button:disabled:hover {
   box-shadow: inset 0 1px #ffffff09;
 }
 
-.controls button:not(.play) {
+.controls button:not(.play):not(.media-control) {
   width: 27px;
   height: 28px;
   border-color: transparent;
@@ -597,7 +607,7 @@ button:disabled:hover {
   font-size: 14px;
 }
 
-.controls button:not(.play):hover {
+.controls button:not(.play):not(.media-control):hover {
   border-color: #ffffff14;
   background: #ffffff14;
   color: #fff;
@@ -1135,40 +1145,42 @@ button:disabled:hover {
 }
 
 .controls button.media-control {
-  width: 23px;
-  height: 23px;
-  border: 1px solid #ffffff55;
+  width: 28px;
+  height: 28px;
+  border: none;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #fff 0%, #e8e9ed 52%, #aeb2ba 100%);
-  color: #35373c;
-  font-size: 10px;
+  background: #ffffff18;
+  color: #ffffff;
+  font-size: 12px;
   line-height: 1;
-  box-shadow:
-    inset 0 1px 2px #fff,
-    0 1px 4px #0008;
+  backdrop-filter: blur(8px);
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 
 .controls button.media-control.primary {
-  width: 25px;
-  height: 25px;
-  font-size: 11px;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  background: #ffffffe8;
+  color: #000;
 }
 
 .controls button.media-control:hover {
-  border-color: #fff;
-  background: radial-gradient(circle at 35% 25%, #fff 0%, #f3f4f6 58%, #c8cbd1 100%);
-  color: #111319;
-  transform: translateY(-1px) scale(1.05);
-  box-shadow:
-    inset 0 1px 2px #fff,
-    0 2px 7px #0009;
+  background: #ffffff28;
+  transform: scale(1.08);
+}
+
+.controls button.media-control.primary:hover {
+  background: #fff;
+  transform: scale(1.08);
+}
+
+.controls button.media-control:active {
+  transform: scale(0.93);
 }
 
 .controls button.media-control.is-current {
-  border-color: #ffffffbb;
-  box-shadow:
-    inset 0 1px 2px #fff,
-    0 0 5px #ffffff25;
+  background: #ffffff25;
 }
 
 .feature-heading {
@@ -1241,46 +1253,73 @@ button:disabled:hover {
 .attention-banner {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  width: 270px;
+  gap: 10px;
+  width: 290px;
   max-width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #ffffff18;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #ffffff12, #ffffff06);
-  box-shadow: inset 0 1px #ffffff08;
+  padding: 10px 12px;
+  border: 1px solid #ffffff1a;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ffffff14, #ffffff07);
+  box-shadow: inset 0 1px #ffffff0a, 0 2px 12px #0003;
+  animation: banner-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .attention-banner[hidden] {
   display: none !important;
 }
 
-.attention-dot {
-  width: 7px;
-  height: 7px;
+.attention-app-icon {
+  width: 32px;
+  height: 32px;
   flex: none;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: #8edbff;
-  box-shadow: 0 0 9px #8edbff88;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 1px 4px #0004;
 }
 
 .attention-copy {
   min-width: 0;
-  display: grid;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+}
+
+.attention-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .attention-source {
   color: #9ca7b7;
   font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.attention-time {
+  color: #6b7584;
+  font-size: 9px;
+  flex-shrink: 0;
 }
 
 .attention-title {
   overflow: hidden;
   color: #f3f5fa;
-  font-size: 10px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1288,10 +1327,28 @@ button:disabled:hover {
 .attention-body {
   overflow: hidden;
   color: #b9c0cd;
-  font-size: 9px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
   text-overflow: ellipsis;
 }
+
+.inbox { margin-top: 10px; }
+.inbox-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.06); color: #e8ecf4; font-size: 12px; cursor: pointer; }
+.inbox-body { margin-top: 6px; }
+.inbox-body[hidden], .inbox-empty[hidden], #inbox-empty[hidden] { display: none; }
+.inbox-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #b9c0cd; }
+.inbox-clear { border: 0; background: transparent; color: #8ab4ff; font-size: 11px; cursor: pointer; }
+.inbox-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 150px; overflow-y: auto; }
+.inbox-list li { display: grid; gap: 1px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; }
+.inbox-list li.read { opacity: .5; }
+.inbox-list li span { color: #b9c0cd; overflow-wrap: anywhere; }
+.inbox-foot { display: flex; justify-content: space-between; align-items: center; }
+.inbox-mark { border: 0; background: transparent; color: #8ab4ff; font-size: 10px; padding: 0 2px; cursor: pointer; opacity: .55; }
+.inbox-mark:hover { opacity: 1; }
+.inbox-list li small { color: #7b8394; font-size: 10px; }
 
 .message-sources {
   display: flex;
@@ -1667,8 +1724,8 @@ button:disabled:hover {
 }
 
 .island.hidden-handle {
-  width: 76px !important;
-  height: 14px !important;
+  width: 76px;
+  height: 14px;
   min-height: 14px;
   padding: 0;
   border-radius: 0 0 9px 9px;
@@ -1725,6 +1782,202 @@ button:disabled:hover {
   }
 }
 
+/* ===== Expansão suave estilo Dynamic Island =====
+   A janela do Electron passa a ter sempre o tamanho final enquanto a ilha está
+   aberta; quem anima é o CSS (largura/altura da própria ilha, na GPU). */
+:root {
+  interpolate-size: allow-keywords;
+  --island-ease-open: linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1);
+  --island-ease-close: linear(0, 0.0212, 0.0735, 0.1436, 0.2224, 0.3038, 0.3835, 0.459, 0.5288, 0.5923, 0.6491, 0.6995, 0.7437, 0.7822, 0.8155, 0.8442, 0.8687, 0.8897, 0.9075, 0.9226, 0.9353, 0.9461, 0.9551, 0.9627, 0.969, 0.9743, 0.9787, 0.9824, 0.9854, 0.988, 0.9901, 0.9918, 0.9933, 0.9944, 0.9954, 0.9962, 1);
+}
+
+.island {
+  width: 370px;
+  height: 74px;
+  min-height: 0;
+  margin: 0 auto;
+  will-change: width, height;
+  transition:
+    width 0.55s var(--island-ease-close),
+    height 0.55s var(--island-ease-close),
+    border-radius 0.55s var(--island-ease-close),
+    box-shadow 0.3s ease;
+}
+
+.island.expanded {
+  width: 520px;
+  height: auto;
+  min-height: 0;
+  transition:
+    width 0.8s var(--island-ease-open),
+    height 0.8s var(--island-ease-open),
+    border-radius 0.8s var(--island-ease-open),
+    box-shadow 0.3s ease;
+}
+
+/* O conteúdo expandido fica sempre montado, com largura FIXA (não reflui enquanto a
+   ilha cresce — só o recorte muda) e entra em cascata, card por card. */
+.island .extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+  width: 490px;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 12px 8px 10px;
+  border-top: 0;
+  visibility: hidden;
+  animation: none;
+  transition: visibility 0s linear 0.35s;
+}
+
+.island.expanded .extras {
+  visibility: visible;
+  animation: none;
+  transition: visibility 0s;
+}
+
+.island .extras > * {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.25s ease;
+}
+
+.island.expanded .extras > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.38s ease calc(0.12s + var(--i, 0) * 0.04s),
+    transform 0.6s var(--island-ease-open) calc(0.08s + var(--i, 0) * 0.04s);
+}
+
+.island .extras > :nth-child(1) { --i: 0; }
+.island .extras > :nth-child(2) { --i: 1; }
+.island .extras > :nth-child(3) { --i: 2; }
+.island .extras > :nth-child(4) { --i: 3; }
+.island .extras > :nth-child(5) { --i: 4; }
+.island .extras > :nth-child(6) { --i: 5; }
+.island .extras > :nth-child(7) { --i: 6; }
+.island .extras > :nth-child(8) { --i: 7; }
+
+/* Fundo (degradê) numa camada de tamanho fixo: a ilha só o recorta enquanto anima,
+   em vez de repintar o degradê inteiro a cada quadro. */
+.island {
+  background-color: #0a0c12;
+  background-image: none;
+  isolation: isolate;
+}
+
+.island::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 520px;
+  height: 720px;
+  margin-left: -260px;
+  background: linear-gradient(145deg, #151923f5 0%, #080a10f8 52%, #10141cf5 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.island.hidden-handle::after {
+  display: none;
+}
+
+/* Sem backdrop-filter nos botões (caro e sem efeito sobre fundo preto) */
+.controls button.media-control {
+  backdrop-filter: none;
+}
+
+/* Botões de música colados na linha de progresso */
+.island .extras > .controls {
+  margin-top: -12px;
+}
+
+/* Selo de status do Spotify ao lado do título */
+.title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-line .title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.island .spotify-chip {
+  width: auto;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid #1ed76044;
+  border-radius: 999px;
+  background: #1ed76012;
+  color: #c8f7d9;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.island .spotify-chip:hover {
+  background: #1ed76024;
+}
+
+.spotify-chip-label {
+  display: none;
+  margin-left: 5px;
+}
+
+.spotify-chip-name {
+  display: inline;
+  margin-right: 6px;
+}
+
+.island.expanded .spotify-chip {
+  width: auto;
+  padding: 0 8px 0 7px;
+}
+
+.island.expanded .spotify-chip-label {
+  display: inline;
+}
+
+.spotify-chip[data-state='disconnected'] {
+  border-color: #ffffff24 !important;
+  background: #ffffff0c !important;
+  color: #b4bac6 !important;
+}
+
+.spotify-chip[data-state='disconnected'] .spotify-dot {
+  background: #8a90a0;
+  box-shadow: none;
+}
+
+.spotify-chip[data-state='offline'] {
+  border-color: #ff6b6b44 !important;
+  background: #ff6b6b14 !important;
+  color: #ffc9c9 !important;
+}
+
+.spotify-chip[data-state='offline'] .spotify-dot {
+  background: #ff6b6b;
+  box-shadow: 0 0 8px #ff6b6baa;
+}
+
+.spotify-card[hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
@@ -1733,3 +1986,111 @@ button:disabled:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+.weather-chip {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 0 0;
+  border: 0;
+  border-top: 1px solid #ffffff12;
+  background: transparent;
+  color: #f1f3f8;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.weather-chip span { white-space: nowrap; }
+.expanded .weather-chip { display: flex; }
+.weather-chip:hover .weather-chip-desc { color: #c9cfdb; }
+.weather-chip-temp { font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.weather-chip-desc { max-width: 70px; overflow: hidden; text-overflow: ellipsis; color: #9198a6; font-size: 8px; }
+.feature-card.weather-card[hidden] { display: none; }
+
+.expanded .local-time-chip { align-self: flex-start; margin-top: 4px; }
+.local-time-values { min-width: max-content; }
+.weather-chip-desc { max-width: none; }
+.weather-chip { width: max-content; }
+.weather-chip-desc { overflow: visible; text-overflow: clip; }
+
+/* clima junto do horário, também com a ilha recolhida */
+.weather-chip { display: flex; padding: 0; border-top: 0; margin-top: -1px; line-height: 1.1; }
+.local-time-values { gap: 0; }
+.local-time-chip .local-date { margin-bottom: 1px; }
+.expanded .local-time-chip { margin-top: 4px; }
+
+/* sem a "bolha" atrás do horário e do clima */
+.local-time-chip { border: 0; background: transparent; box-shadow: none; padding: 0 4px; }
+
+/* clima um pouco maior */
+.weather-chip-temp { font-size: 13px; }
+.weather-chip-desc { font-size: 10px; }
+.weather-chip { gap: 5px; }
+
+/* horário e data um pouco maiores, mantendo o layout */
+.local-time-chip .local-clock { font-size: 15px; }
+.local-time-chip .local-date { font-size: 9.5px; }
+
+.local-time-chip .local-clock { font-size: 17px; }
+.local-time-chip .local-date { font-size: 10.5px; }
+
+/* sem sombra externa: a janela é transparente e cortava a sombra num retângulo claro */
+.island,
+.island.expanded,
+.island:hover {
+  box-shadow: inset 0 1px #ffffff12 !important;
+}
+
+/* clima só informativo: sem clique, sem destaque ao passar o mouse */
+.weather-chip { pointer-events: none; cursor: default; background: transparent !important; }
+
+/* Notificações: barra que expande e recolhe */
+.messages-head {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.messages-head-right { display: inline-flex; align-items: center; gap: 8px; }
+.messages-chevron {
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1;
+  color: #9198a6;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.messages-head:hover .messages-chevron { color: #f1f3f8; }
+.messages-card[data-open='true'] .messages-chevron { transform: rotate(180deg); }
+.messages-badge {
+  min-width: 17px;
+  height: 17px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff5a5f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+.messages-badge[hidden] { display: none; }
+.messages-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.messages-card[data-open='true'] .messages-body { grid-template-rows: 1fr; opacity: 1; }
+.messages-body-inner { min-height: 0; overflow: hidden; padding-top: 0; }
+.messages-card[data-open='true'] .messages-body-inner { padding-top: 10px; }
+.messages-head .feature-heading { font-weight: 650; color: #f6f6f8; font-size: inherit; }
+
+/* ilha preta (sem o tom azulado) */
+.island { background-color: #000; }
+.island::after { background: linear-gradient(145deg, #050506 0%, #000 52%, #040405 100%); }
