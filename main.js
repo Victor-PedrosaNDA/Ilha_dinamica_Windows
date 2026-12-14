@@ -147,7 +147,8 @@ function startNotificationReader() {
   reportNotificationStatus('starting');
   notificationReader = new WindowsNotificationReader({
     onState: ({ status, detail }) => reportNotificationStatus(status, detail || ''),
-    onNotification: (notification) => handleBridgeMessage({ type: 'notification', ...notification }),
+    onNotification: (notification) =>
+      handleBridgeMessage({ type: 'notification', ...notification }),
     log: logNotificationDiagnostic,
   });
   notificationReader.start();
@@ -479,8 +480,7 @@ ipcMain.handle('notifications:activate', () => {
   const preferences = readNotificationPreferences();
   if (!preferences.gmail && !preferences.whatsapp) return { status: 'select-source' };
   if (
-    (notificationReader?.running ||
-      (notificationBridge && !notificationBridge.killed)) &&
+    (notificationReader?.running || (notificationBridge && !notificationBridge.killed)) &&
     notificationAccessStatus !== 'permission-denied'
   ) {
     return { status: notificationAccessStatus };
@@ -521,6 +521,24 @@ function resizeIsland(isExpanded, tuckedAway = false) {
   else resizeTimer = setTimeout(apply, COLLAPSE_SETTLE_MS);
 }
 
+function resizeIslandForMascotToast(show) {
+  if (!island || island.isDestroyed()) return;
+  if (!show) {
+    resizeIsland(false);
+    return;
+  }
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = null;
+  const current = island.getBounds();
+  const display = screen.getDisplayNearestPoint({ x: current.x + current.width / 2, y: current.y });
+  const size = { ...collapsed, height: 240 };
+  island.setBounds({
+    x: Math.round(display.bounds.x + (display.bounds.width - size.width) / 2),
+    y: display.bounds.y + ISLAND_TOP_OFFSET,
+    ...size,
+  });
+}
+
 app.whenReady().then(() => {
   app.on('web-contents-created', (_event, contents) => {
     contents.session.setPermissionCheckHandler(
@@ -557,6 +575,10 @@ app.whenReady().then(() => {
     resizeIsland(Boolean(value));
     return true;
   });
+  ipcMain.handle('island:mascot-toast', (_event, value) => {
+    resizeIslandForMascotToast(Boolean(value));
+    return true;
+  });
   ipcMain.on('island:hide', () => resizeIsland(false, true));
   ipcMain.on('island:restore', () => resizeIsland(false));
   ipcMain.on('app:quit', () => app.quit());
@@ -581,4 +603,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', (event) => event.preventDefault());
-app.on('before-quit', () => stopNotificationBridge());
+app.on('before-quit', () => {
+  stopNotificationBridge();
+});

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.5-1ed760?style=flat-square" />
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.5.1-1ed760?style=flat-square" />
   <img alt="Electron" src="https://img.shields.io/badge/Electron-34-47848f?logo=electron&logoColor=white&style=flat-square" />
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white&style=flat-square" />
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%2F11-0078d4?logo=windows&logoColor=white&style=flat-square" />
@@ -23,15 +23,16 @@
 
 > **Aplicativo em desenvolvimento.** Recursos, aparência e instalação ainda podem mudar entre versões.
 
-Aplicativo desktop feito com Electron. A ilha fica no topo da tela, é transparente ao redor, permanece sobre as outras janelas e começa recolhida. Passar o mouse sobre ela expande os controles; ao tirar o mouse, ela recolhe. O botão de ocultar libera a área superior da tela, e o botão **×**, visível quando expandida, encerra o aplicativo.
+A Ilha para Windows é um aplicativo desktop feito com Electron. A cápsula fica centralizada junto ao topo da tela, tem fundo transparente ao redor, permanece sobre as outras janelas e inicia recolhida. Ao passar o mouse, expande para mostrar os módulos; ao tirar o cursor, recolhe novamente. Há três modos de aparência recolhida, personalização do mascote, módulos de música e utilitários. O botão de ocultar libera a área superior e o botão **×**, mostrado no modo expandido, encerra o aplicativo. O lobinho também cumprimenta ao iniciar, conforme o horário local. O aplicativo não inicia automaticamente com o Windows por padrão.
 
 ## Funções
 
-- **Spotify:** conexão por OAuth com PKCE, exibição da faixa e da capa, progresso da música e controles para voltar, pausar/reproduzir e avançar. Os controles ficam visíveis apenas quando a ilha está expandida. Ao lado do título da música há um indicador do estado da conexão (Conectado, Desconectado ou Offline), visível também com a ilha recolhida. A reprodução pela API do Spotify exige uma conta Premium.
-- **Clima:** consulta a localização do dispositivo e busca a temperatura e a condição atual no Open-Meteo. Atualiza ao iniciar e a cada 30 minutos. O resultado aparece logo abaixo do horário, também com a ilha recolhida, e é apenas informativo (não é clicável). O card com a busca manual de cidade está oculto; uma cidade já salva localmente continua sendo usada.
-- **Temporizador:** duração configurável em minutos e segundos, com iniciar, pausar, continuar e zerar. Ao terminar, a ilha expande e mostra o aviso por cerca de 7 segundos.
-- **Notificações:** acompanha notificações publicadas pelo Opera (incluindo Gmail, se o Opera as receber) e pelo WhatsApp para Windows. A ilha expande sozinha quando recebe um aviso, mostra o ícone do aplicativo, o remetente, a prévia da mensagem (até cinco linhas) e o horário por cerca de 8 segundos. O card **Notificações** é uma barra que expande e recolhe ao clicar, com uma bolinha com o número de mensagens não lidas. Dentro dele há a lista **Ver mensagens não lidas**, com o botão discreto **✓ lida** em cada mensagem, que a remove da lista. Ao abrir, a ilha carrega como não lidas até 15 notificações que o Windows ainda guarda, sem disparar alerta. O Gmail pelo Opera mostra apenas o que o Windows recebe (em geral remetente e assunto).
-- **Formatos:** permite escolher entre dez formatos visuais e ver uma prévia na própria ilha.
+- **Spotify:** conexão por OAuth com PKCE, exibição da faixa e da capa, progresso da música e controles para voltar, pausar/reproduzir e avançar. Os controles para faixa anterior, reproduzir/pausar e próxima faixa aparecem quando a ilha está expandida. A posição atual e o tempo restante são exibidos acima da barra de progresso. Ao lado do título da música há um indicador do estado da conexão (Conectado, Desconectado ou Offline), visível também com a ilha recolhida. A reprodução pela API do Spotify exige uma conta Premium.
+- **Clima:** consulta a localização do dispositivo e busca a temperatura e a condição atual no Open-Meteo. Atualiza ao iniciar e a cada 30 minutos. O resultado aparece logo abaixo do horário, também com a ilha recolhida, e é apenas informativo. Se a localização automática falhar e não houver cidade salva, a busca manual aparece.
+- **Temporizador:** aparece ao lado de **Notificações** nos módulos expandidos. A duração é configurável em minutos e segundos, com iniciar, pausar, continuar e zerar. Ao terminar, o lobinho salta para fora da cápsula e fala “Seu tempo terminou!” por 3 segundos; depois, a ilha expande por cerca de 8 segundos. O aviso antigo dentro da ilha e a notificação do Windows não são exibidos para o temporizador.
+- **Notificações:** acompanha notificações publicadas pelo Opera (incluindo Gmail, se o Opera as receber) e pelo WhatsApp para Windows. Quando chega uma mensagem, a área transparente da própria janela aumenta por alguns segundos e o lobinho sai animado pela borda inferior da cápsula, falando o aplicativo e mostrando até oito linhas do texto recebido por 3 segundos. Depois, a ilha expande e exibe o aviso animado identificado como **Nova mensagem**, com o ícone do aplicativo, remetente, prévia (até oito linhas) e horário por cerca de 8 segundos. Os cartões **Temporizador** e **Notificações** ficam lado a lado no painel expandido. O card **Notificações** é uma barra que expande e recolhe ao clicar, com uma bolinha com o número de mensagens não lidas. Dentro dele há a lista **Ver mensagens não lidas**, com o botão discreto **✓ lida** em cada mensagem, que a remove da lista. No modo de leitura JavaScript, ao iniciar, até 15 avisos ainda guardados podem ser carregados como não lidos, sem disparar alerta. O Gmail pelo Opera mostra apenas o que o Windows recebe (em geral remetente e assunto).
+- **Mascote:** escolha entre uma lobinha e um lobinho cibernéticos com a mesma identidade visual. A Lobinha tem traços femininos mais evidentes, com olhos expressivos, cílios definidos e um enfeite metálico integrado ao visual. As opções Lobinho/Lobinha ficam abaixo da paleta, que oferece 12 cores nomeadas (azul, rosa, roxo, azul-claro, vermelho, verde-oliva, laranja, amarelo, verde, turquesa, ciano e magenta) e um seletor para qualquer cor. As escolhas ficam salvas neste computador e recolorem os detalhes luminosos do mascote; cores personalizadas neutras, como branco, removem os tons originais coloridos. O mascote aparece maior nas aparências recolhida e expandida (32 px recolhido e 34 px expandido), se movimenta em repouso com balanço e leve rotação visíveis, cumprimenta ao iniciar com “Bom dia, tudo bem?”, “Boa tarde, tudo bem?” ou “Boa noite, tudo bem?” conforme o horário local, reage quando chega uma notificação e comemora quando o temporizador termina; é apenas visual e não lê nem controla conteúdo.
+- **Aparência recolhida:** escolha entre os modos Completa, Minimalista ou Hora e clima. A seleção é salva neste computador; os cartões e controles continuam disponíveis ao expandir a ilha.
 
 ## Alterações visuais recentes
 
@@ -44,15 +45,24 @@ Aplicativo desktop feito com Electron. A ilha fica no topo da tela, é transpare
 - Expansão e recolhimento mais suaves: a animação é feita em CSS com curvas de mola; a janela cresce na hora e só encolhe depois que a animação termina. O card de Temporizador deixou de ser cortado (janela expandida com 720 px de altura).
 - Horário e data maiores, com o clima logo abaixo, sem "bolha" de fundo.
 - Ilha em preto, sem o tom azulado, e sem sombra externa (a janela é transparente e cortava a sombra num retângulo claro).
+- Base reta com cantos inferiores arredondados, tanto recolhida quanto expandida.
 
-As notificações funcionam inclusive em `npm start`, sem MSIX e sem .NET: a Ilha lê, somente para leitura, o banco local em que o Windows registra as notificações (`%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`) e repassa apenas as do WhatsApp e do Opera conforme as caixas marcadas. Só notificações novas aparecem; as antigas não são reproduzidas e o conteúdo das mensagens não é gravado em log. Se o app for instalado como MSIX com a ponte nativa compilada, a ponte (API oficial de notificações do Windows) é usada no lugar desse leitor.
+As notificações funcionam inclusive em `npm start`, sem MSIX e sem .NET: o leitor JavaScript consulta, somente para leitura, o banco SQLite local do Windows (`%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`) e seu arquivo WAL, a cada segundo quando há alterações. No início, ele pode preencher a lista com até 15 avisos ainda guardados sem disparar alertas; durante a execução, avisa sobre novas notificações. A ponte nativa do pacote MSIX usa a API oficial do Windows e verifica avisos aproximadamente a cada 900 ms; notificações anteriores à autorização são marcadas como vistas e não são repetidas. Em ambos os casos, só são repassados avisos do Opera e do WhatsApp conforme as opções escolhidas.
 
 Para as mensagens chegarem, o Windows precisa estar gerando as notificações desses aplicativos (configurações de Notificações ativas para o WhatsApp e o Opera).
+
+## Dados, privacidade e permissões
+
+- A Ilha não entra diretamente na conta Gmail nem na conta WhatsApp. Ela observa os avisos desses aplicativos publicados pelo Windows; para Gmail, o Opera precisa estar configurado para exibir notificações.
+- A leitura da base de notificações é somente para leitura. O texto das mensagens não é incluído nos logs de diagnóstico. As mensagens recentes aparecem na lista da sessão do app e podem ser marcadas como lidas.
+- Para o clima, o dispositivo fornece coordenadas ao Open-Meteo para consultar a condição local. A consulta precisa de conexão à internet e permissão de localização.
+- Para o Spotify, a autorização ocorre pelo OAuth com PKCE. O token é protegido pelo armazenamento seguro do Windows; o Client ID e as preferências ficam nos arquivos locais do usuário.
+- A Ilha usa a ponte `preload.js` com isolamento de contexto; a interface não tem acesso direto ao Node.js.
 
 ## Organização do código
 
 - `renderer/index.html`: estrutura dos elementos da ilha.
-- `renderer/styles/main.css`: estilos, animações e formatos visuais.
+- `renderer/styles/main.css`: estilos e animações.
 - `renderer/scripts/renderer.js`: interações da interface, Spotify, clima, temporizador e notificações.
 - `renderer/assets/`: imagens e ícones da interface.
 - `main.js`: processo principal do Electron, janela, integrações e comunicação com o Windows.
@@ -69,11 +79,11 @@ Para as mensagens chegarem, o Windows precisa estar gerando as notificações de
 3. Rode `npm install` para instalar as dependências.
 4. Rode `npm start` para abrir a ilha, ou `npm run dev` para abrir com recarga automática ao alterar arquivos.
 
-Para formatar o HTML, CSS, JavaScript e arquivos de configuração compatíveis com Prettier, rode `npm run format`.
+Para formatar o HTML, CSS, JavaScript e arquivos de configuração compatíveis com Prettier, rode `npm run format`. O app está na versão **1.5.1** (valor sincronizado em `package.json`, `package-lock.json` e `preload.js`).
 
 ## Gerar instaladores
 
-- `npm run dist`: gera o instalador NSIS em `dist/` (por exemplo, `Ilha Setup 1.5.0.exe`). Não depende da ponte nativa: o leitor de notificações em JavaScript é usado. No Windows, ligue o **Modo do Desenvolvedor** (Configurações → Sistema → Avançado) antes de rodar; sem ele, o Electron Builder falha ao extrair o `winCodeSign` por falta de privilégio para criar links simbólicos. O instalador não é assinado, então o SmartScreen pode avisar. Se algo falhar nessa extração, apague `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign` e rode de novo.
+- `npm run dist`: gera o instalador NSIS em `dist/` (por exemplo, `Ilha Setup 1.5.1.exe`). Não depende da ponte nativa: o leitor de notificações em JavaScript é usado. No Windows, ligue o **Modo do Desenvolvedor** (Configurações → Sistema → Avançado) antes de rodar; sem ele, o Electron Builder falha ao extrair o `winCodeSign` por falta de privilégio para criar links simbólicos. O instalador não é assinado, então o SmartScreen pode avisar. Se algo falhar nessa extração, apague `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign` e rode de novo.
 - `npm run dist:msix`: compila a ponte nativa e solicita ao Electron Builder o pacote MSIX em `dist/`.
 
 A ponte nativa usa o .NET 10 SDK. O script procura primeiro um `dotnet` instalado no sistema e depois um SDK local em `work/dotnet/`. O MSIX de desenvolvimento não é assinado para a Microsoft Store; para instalar, a assinatura e a identidade do pacote precisam ser aceitas pelo Windows.

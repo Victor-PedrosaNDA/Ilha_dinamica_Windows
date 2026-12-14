@@ -10,6 +10,12 @@
     <section class="island" id="island" aria-label="Ilha dinâmica">
       <div class="row">
         <div class="cover" id="cover">♫</div>
+        <img
+          class="wolf-mascot"
+          src="./assets/cyber-wolf.png"
+          alt="Mascote lobo cibernético"
+          title="Lobo da Ilha"
+        />
         <div class="track">
           <div class="title-line">
             <div class="title" id="title">Ilha</div>
@@ -21,21 +27,35 @@
               aria-label="Spotify: desconectado"
               data-state="disconnected"
             >
-              <span class="spotify-chip-name">Spotify</span
-              ><span class="spotify-dot"></span
+              <span class="spotify-chip-name">Spotify</span><span class="spotify-dot"></span
               ><span class="spotify-chip-label" id="spotify-chip-label">Desconectado</span>
             </button>
           </div>
           <div class="artist" id="artist">Conecte o Spotify para começar</div>
         </div>
+        <div class="compact-indicators" aria-label="Indicadores da ilha">
+          <span class="compact-music-indicator" title="Spotify">♫</span>
+          <span class="compact-notification-indicator" title="Notificações não lidas">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            <span id="compact-notification-count" hidden></span>
+          </span>
+        </div>
         <div class="local-time-chip" title="Horário local">
           <div class="local-time-values">
             <span class="local-clock" id="local-clock">--:--</span
             ><span class="local-date" id="local-date">Carregando data…</span
-            ><button class="weather-chip" id="weather-chip" type="button" title="Clima — clique para trocar a cidade" aria-expanded="false">
-  <span class="weather-chip-temp" id="weather-chip-temp">--°</span
-  ><span class="weather-chip-desc" id="weather-chip-desc">Clima</span>
-</button>
+            ><button
+              class="weather-chip"
+              id="weather-chip"
+              type="button"
+              title="Clima — clique para trocar a cidade"
+              aria-expanded="false"
+            >
+              <span class="weather-chip-temp" id="weather-chip-temp">--°</span
+              ><span class="weather-chip-desc" id="weather-chip-desc">Clima</span>
+            </button>
           </div>
         </div>
         <button
@@ -57,150 +77,253 @@
           ×
         </button>
       </div>
+      <div class="mascot-toast" id="mascot-toast" role="status" aria-live="polite" hidden>
+        <span class="mascot-emergence">
+          <img src="./assets/cyber-wolf.png" alt="Lobinho da Ilha" />
+        </span>
+        <div class="mascot-toast-bubble">
+          <span class="mascot-toast-source" id="mascot-toast-source">Notificação</span>
+          <span class="mascot-toast-detail" id="mascot-toast-detail"></span>
+        </div>
+      </div>
       <div class="progress-meta"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
       <div class="bar"><span id="progress"></span></div>
       <div class="extras">
         <div class="controls">
-          <button class="media-control" id="previous" aria-label="Música anterior" title="Música anterior">⏮</button>
-          <button class="media-control primary" id="play-toggle" aria-label="Reproduzir" title="Reproduzir">▶</button>
-          <button class="media-control" id="next" aria-label="Próxima música" title="Próxima música">⏭</button>
+          <button
+            class="media-control"
+            id="previous"
+            aria-label="Música anterior"
+            title="Música anterior"
+          >
+            ⏮
+          </button>
+          <button
+            class="media-control primary"
+            id="play-toggle"
+            aria-label="Reproduzir"
+            title="Reproduzir"
+          >
+            ▶
+          </button>
+          <button
+            class="media-control"
+            id="next"
+            aria-label="Próxima música"
+            title="Próxima música"
+          >
+            ⏭
+          </button>
         </div>
         <div class="attention-banner" id="attention-banner" aria-live="polite" hidden>
           <div class="attention-app-icon" id="attention-app-icon" aria-hidden="true"></div>
           <div class="attention-copy">
             <div class="attention-header">
-              <span class="attention-source" id="attention-source">Notificação</span>
+              <span class="attention-kind" id="attention-kind">Nova mensagem</span>
               <span class="attention-time" id="attention-time"></span>
             </div>
+            <span class="attention-source" id="attention-source">Notificação</span>
             <strong class="attention-title" id="attention-title"></strong>
             <span class="attention-body" id="attention-body"></span>
           </div>
         </div>
-        <div class="shape-picker" id="shape-picker">
-          <div class="shape-picker-controls">
-            <span class="shape-picker-label" id="shape-label">Formato</span>
+        <section class="closed-style-picker" aria-labelledby="closed-style-title">
+          <div class="closed-style-heading">
+            <span id="closed-style-title">Aparência recolhida</span>
+            <span class="closed-style-hint">Escolha uma opção para testar</span>
+          </div>
+          <div class="closed-style-options" role="group" aria-label="Aparência da ilha recolhida">
             <button
-              class="shape-select"
-              id="shape-trigger"
+              class="closed-style-option"
               type="button"
-              aria-haspopup="listbox"
-              aria-expanded="false"
-              aria-labelledby="shape-label shape-current-label"
+              data-closed-style="complete"
+              aria-pressed="true"
             >
-              <span id="shape-current-label">Reto</span
-              ><span class="shape-select-arrow" aria-hidden="true">⌄</span>
+              <span class="closed-style-icon complete-icon" aria-hidden="true"
+                >♫ <span>18:42</span></span
+              >
+              <span class="closed-style-name">Completa</span>
+              <span class="closed-style-description">Música, Spotify, hora e clima</span>
             </button>
-            <div
-              class="shape-options"
-              id="shape-options"
-              role="listbox"
-              aria-label="Escolha o formato da ilha"
-              hidden
+            <button
+              class="closed-style-option"
+              type="button"
+              data-closed-style="minimal"
+              aria-pressed="false"
             >
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="flat"
-                aria-selected="true"
+              <span class="closed-style-icon minimal-icon" aria-hidden="true"
+                >♫ <span>●</span></span
               >
-                Reto
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="pill"
-                aria-selected="false"
+              <span class="closed-style-name">Minimalista</span>
+              <span class="closed-style-description">Só indicadores pequenos</span>
+            </button>
+            <button
+              class="closed-style-option"
+              type="button"
+              data-closed-style="clock"
+              aria-pressed="false"
+            >
+              <span class="closed-style-icon clock-icon" aria-hidden="true"
+                >18:42 <span>23°</span></span
               >
-                Cápsula
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="low"
-                aria-selected="false"
-              >
-                Baixo
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="full"
-                aria-selected="false"
-              >
-                Cheio
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="shift"
-                aria-selected="false"
-              >
-                Deslocado
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="soft"
-                aria-selected="false"
-              >
-                Suave
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="ellipse"
-                aria-selected="false"
-              >
-                Oval
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="deep"
-                aria-selected="false"
-              >
-                Profundo
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="asym"
-                aria-selected="false"
-              >
-                Assimétrico
-              </button>
-              <button
-                class="shape-option"
-                type="button"
-                role="option"
-                data-shape="wave"
-                aria-selected="false"
-              >
-                Ondulado
-              </button>
-            </div>
+              <span class="closed-style-name">Hora e clima</span>
+              <span class="closed-style-description">Música aparece ao expandir</span>
+            </button>
           </div>
-          <div class="shape-preview" aria-live="polite">
-            <div class="shape-preview-caption">
-              <span>Prévia</span
-              ><span class="shape-preview-name" id="shape-preview-name">Reto</span>
-            </div>
-            <div class="shape-preview-frame">
-              <div class="shape-preview-shell shape-flat" id="shape-preview-shell"></div>
-            </div>
+        </section>
+        <section class="wolf-color-picker" aria-labelledby="wolf-color-title">
+          <div class="wolf-color-heading">
+            <span id="wolf-color-title">Cor do lobinho</span>
+            <span class="wolf-color-current" id="wolf-color-current">Azul</span>
           </div>
-        </div>
+          <div class="wolf-color-options" role="group" aria-label="Escolha a cor do lobinho">
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="blue"
+              aria-label="Azul"
+              aria-pressed="true"
+            >
+              <span class="wolf-color-swatch"></span><span>Azul</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="pink"
+              aria-label="Rosa"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Rosa</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="purple"
+              aria-label="Roxo"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Roxo</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="light-blue"
+              aria-label="Azul-claro"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Azul claro</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="red"
+              aria-label="Vermelho"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Vermelho</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="olive"
+              aria-label="Verde-oliva"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Verde oliva</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="orange"
+              aria-label="Laranja"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Laranja</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="yellow"
+              aria-label="Amarelo"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Amarelo</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="green"
+              aria-label="Verde"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Verde</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="turquoise"
+              aria-label="Turquesa"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Turquesa</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="cyan"
+              aria-label="Ciano"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Ciano</span>
+            </button>
+            <button
+              class="wolf-color-option"
+              type="button"
+              data-wolf-color="magenta"
+              aria-label="Magenta"
+              aria-pressed="false"
+            >
+              <span class="wolf-color-swatch"></span><span>Magenta</span>
+            </button>
+            <label class="wolf-color-option wolf-custom-color" aria-pressed="false">
+              <input
+                id="wolf-custom-color"
+                type="color"
+                value="#2463ff"
+                aria-label="Escolher qualquer cor para o lobinho"
+                title="Escolher qualquer cor"
+              />
+              <span>Personalizar</span>
+            </label>
+          </div>
+          <div class="wolf-avatar-heading">Mascote</div>
+          <div class="wolf-avatar-options" role="group" aria-label="Escolha o mascote">
+            <button
+              class="wolf-avatar-option"
+              type="button"
+              data-wolf-avatar="male"
+              aria-pressed="true"
+            >
+              <img src="./assets/cyber-wolf.png" alt="" /><span>Lobinho</span>
+            </button>
+            <button
+              class="wolf-avatar-option"
+              type="button"
+              data-wolf-avatar="female"
+              aria-pressed="false"
+            >
+              <img src="./assets/cyber-wolf-female.png" alt="" /><span>Lobinha</span>
+            </button>
+          </div>
+        </section>
         <section class="feature-card messages-card" id="messages-card" data-open="false">
-          <button class="feature-head messages-head" id="messages-head" type="button" aria-expanded="false" aria-controls="messages-body">
+          <button
+            class="feature-head messages-head"
+            id="messages-head"
+            type="button"
+            aria-expanded="false"
+            aria-controls="messages-body"
+          >
             <div class="feature-heading">
               <span class="feature-icon">✉</span><span>Notificações</span>
               <span class="messages-badge" id="messages-badge" hidden>0</span>
@@ -210,34 +333,38 @@
               ><span class="messages-chevron" aria-hidden="true">⌄</span></span
             >
           </button>
-          <div class="messages-body" id="messages-body"><div class="messages-body-inner">
-          <div class="message-sources">
-            <label class="message-source-option"
-              ><input id="notify-gmail" type="checkbox" /><span>Gmail · Opera</span></label
-            >
-            <label class="message-source-option"
-              ><input id="notify-whatsapp" type="checkbox" /><span>WhatsApp Windows</span></label
-            >
-          </div>
-          <div class="message-actions">
-            <button class="message-activate" id="activate-notifications" type="button">
-              Ativar no Windows</button
-            ><span class="message-status" id="messages-status"
-              >Escolha quais avisos a Ilha deve mostrar.</span
-            >
-          </div>
-          <div class="inbox" id="inbox">
-            <button class="inbox-toggle" id="inbox-toggle" type="button" aria-expanded="false">
-              <span id="inbox-count">Ver mensagens não lidas (0)</span><span>▾</span>
-            </button>
-            <div class="inbox-body" id="inbox-body" hidden>
-              <div class="inbox-head">
-                <span id="inbox-empty">Nenhuma mensagem ainda.</span>
+          <div class="messages-body" id="messages-body">
+            <div class="messages-body-inner">
+              <div class="message-sources">
+                <label class="message-source-option"
+                  ><input id="notify-gmail" type="checkbox" /><span>Gmail · Opera</span></label
+                >
+                <label class="message-source-option"
+                  ><input id="notify-whatsapp" type="checkbox" /><span
+                    >WhatsApp Windows</span
+                  ></label
+                >
               </div>
-              <ul class="inbox-list" id="inbox-list"></ul>
+              <div class="message-actions">
+                <button class="message-activate" id="activate-notifications" type="button">
+                  Ativar no Windows</button
+                ><span class="message-status" id="messages-status"
+                  >Escolha quais avisos a Ilha deve mostrar.</span
+                >
+              </div>
+              <div class="inbox" id="inbox">
+                <button class="inbox-toggle" id="inbox-toggle" type="button" aria-expanded="false">
+                  <span id="inbox-count">Ver mensagens não lidas (0)</span><span>▾</span>
+                </button>
+                <div class="inbox-body" id="inbox-body" hidden>
+                  <div class="inbox-head">
+                    <span id="inbox-empty">Nenhuma mensagem ainda.</span>
+                  </div>
+                  <ul class="inbox-list" id="inbox-list"></ul>
+                </div>
+              </div>
             </div>
           </div>
-          </div></div>
         </section>
         <section class="feature-card spotify-card" id="spotify-card">
           <div class="spotify-head">

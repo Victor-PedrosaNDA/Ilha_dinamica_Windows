@@ -1,12 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ilha', {
-  version: '0.1.4',
+  version: '1.5.1',
   setExpanded: (expanded) => ipcRenderer.invoke('island:expanded', Boolean(expanded)),
   hideIsland: () => ipcRenderer.send('island:hide'),
   restoreIsland: () => ipcRenderer.send('island:restore'),
   quitApp: () => ipcRenderer.send('app:quit'),
   notify: (title, body) => ipcRenderer.send('island:notify', { title, body }),
+  setMascotToast: (visible) => ipcRenderer.invoke('island:mascot-toast', Boolean(visible)),
   spotifySettings: () => ipcRenderer.invoke('spotify:settings'),
   spotifyConnect: (clientId) => ipcRenderer.invoke('spotify:connect', clientId),
   spotifyCurrent: () => ipcRenderer.invoke('spotify:current'),

@@ -1,120 +1,146 @@
 const island = document.querySelector('#island');
-const shapeNames = [
-  'flat',
-  'pill',
-  'low',
-  'full',
-  'shift',
-  'soft',
-  'ellipse',
-  'deep',
-  'asym',
-  'wave',
-];
-const shapeLabels = {
-  flat: 'Reto',
-  pill: 'Cápsula',
-  low: 'Baixo',
-  full: 'Cheio',
-  shift: 'Deslocado',
-  soft: 'Suave',
-  ellipse: 'Oval',
-  deep: 'Profundo',
-  asym: 'Assimétrico',
-  wave: 'Ondulado',
-};
-const shapePicker = document.querySelector('#shape-picker'),
-  shapeTrigger = document.querySelector('#shape-trigger'),
-  shapeOptions = document.querySelector('#shape-options'),
-  shapePreview = document.querySelector('#shape-preview-shell'),
-  shapePreviewName = document.querySelector('#shape-preview-name'),
-  shapeCurrentLabel = document.querySelector('#shape-current-label');
-let selectedShape = 'flat';
-function previewIslandShape(shape) {
-  if (!shapeNames.includes(shape)) return;
-  shapePreview.className = `shape-preview-shell shape-${shape}`;
-  shapePreviewName.textContent = shapeLabels[shape];
+const extrasPanel = document.querySelector('.extras');
+const timerCard = document.querySelector('#timer-card');
+const closedStylePicker = document.querySelector('.closed-style-picker');
+if (extrasPanel && timerCard && closedStylePicker) closedStylePicker.after(timerCard);
+const messagesCard = document.querySelector('#messages-card');
+if (extrasPanel && timerCard && messagesCard) {
+  const timerNotificationsRow = document.createElement('div');
+  timerNotificationsRow.className = 'timer-notifications-row';
+  timerCard.before(timerNotificationsRow);
+  timerNotificationsRow.append(timerCard, messagesCard);
 }
-function closeShapeMenu({ restorePreview = true, returnFocus = false } = {}) {
-  shapeOptions.hidden = true;
-  shapeTrigger.setAttribute('aria-expanded', 'false');
-  if (restorePreview) previewIslandShape(selectedShape);
-  if (returnFocus) shapeTrigger.focus();
-}
-function setIslandShape(shape) {
-  if (!shapeNames.includes(shape)) shape = 'flat';
-  selectedShape = shape;
-  island.classList.remove(
-    ...[
-      'flat',
-      'pill',
-      'low',
-      'full',
-      'shift',
-      'soft',
-      'ellipse',
-      'deep',
-      'asym',
-      'wave',
-      'arch',
-      'point',
-    ].map((name) => `shape-${name}`),
+
+const closedStyleOptions = document.querySelectorAll('.closed-style-option');
+const closedStyleNames = ['complete', 'minimal', 'clock'];
+function setClosedStyle(style, persist = true) {
+  if (!closedStyleNames.includes(style)) style = 'complete';
+  island.dataset.closedStyle = style;
+  closedStyleOptions.forEach((option) =>
+    option.setAttribute('aria-pressed', String(option.dataset.closedStyle === style)),
   );
-  island.classList.add(`shape-${shape}`);
-  shapeCurrentLabel.textContent = shapeLabels[shape];
-  shapeOptions
-    .querySelectorAll('.shape-option')
-    .forEach((option) =>
-      option.setAttribute('aria-selected', String(option.dataset.shape === shape)),
-    );
-  previewIslandShape(shape);
-  try {
-    localStorage.setItem('ilha-shape', shape);
-  } catch {}
-}
-shapeTrigger.addEventListener('click', () => {
-  const opening = shapeOptions.hidden;
-  if (!opening) {
-    closeShapeMenu();
-    return;
+  if (persist) {
+    try {
+      localStorage.setItem('ilha-closed-style', style);
+    } catch {}
   }
-  shapeOptions.hidden = false;
-  shapeTrigger.setAttribute('aria-expanded', 'true');
-  previewIslandShape(selectedShape);
-  shapeOptions.querySelector(`[data-shape="${selectedShape}"]`)?.focus();
-});
-shapeOptions.querySelectorAll('.shape-option').forEach((option, index, options) => {
-  option.addEventListener('mouseenter', () => previewIslandShape(option.dataset.shape));
-  option.addEventListener('focus', () => previewIslandShape(option.dataset.shape));
-  option.addEventListener('click', () => {
-    setIslandShape(option.dataset.shape);
-    closeShapeMenu({ restorePreview: false, returnFocus: true });
-  });
-  option.addEventListener('keydown', (event) => {
-    const offset = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
-    if (offset) {
-      event.preventDefault();
-      options[(index + offset + options.length) % options.length].focus();
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      options[0].focus();
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      options[options.length - 1].focus();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      closeShapeMenu({ returnFocus: true });
-    }
-  });
-});
-document.addEventListener('pointerdown', (event) => {
-  if (!shapePicker.contains(event.target) && !shapeOptions.hidden) closeShapeMenu();
-});
-let savedShape = 'flat';
+}
+closedStyleOptions.forEach((option) =>
+  option.addEventListener('click', () => setClosedStyle(option.dataset.closedStyle)),
+);
+let savedClosedStyle = 'complete';
 try {
-  savedShape = localStorage.getItem('ilha-shape') || 'flat';
+  savedClosedStyle = localStorage.getItem('ilha-closed-style') || 'complete';
 } catch {}
-setIslandShape(savedShape);
+setClosedStyle(savedClosedStyle, false);
+
+const wolfColors = {
+  blue: { label: 'Azul', hex: '#2463ff' },
+  pink: { label: 'Rosa', hex: '#ff4fc8' },
+  purple: { label: 'Roxo', hex: '#9d60f5' },
+  'light-blue': { label: 'Azul claro', hex: '#65d8ff' },
+  red: { label: 'Vermelho', hex: '#f04452' },
+  olive: { label: 'Verde oliva', hex: '#87933b' },
+  orange: { label: 'Laranja', hex: '#ff8c42' },
+  yellow: { label: 'Amarelo', hex: '#ffd84d' },
+  green: { label: 'Verde', hex: '#38c979' },
+  turquoise: { label: 'Turquesa', hex: '#20c9b0' },
+  cyan: { label: 'Ciano', hex: '#25d9ff' },
+  magenta: { label: 'Magenta', hex: '#db4dff' },
+};
+const wolfColorOptions = document.querySelectorAll('.wolf-color-option');
+const customWolfColorInput = document.querySelector('#wolf-custom-color');
+function getWolfColorHsl(hex) {
+  const value = hex.slice(1);
+  const [r, g, b] = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let hue = 0;
+  if (delta) {
+    if (max === r) hue = 60 * (((g - b) / delta) % 6);
+    else if (max === g) hue = 60 * ((b - r) / delta + 2);
+    else hue = 60 * ((r - g) / delta + 4);
+  }
+  if (hue < 0) hue += 360;
+  const lightness = (max + min) / 2;
+  const saturation = delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0;
+  return { hue, saturation };
+}
+function setWolfColor(color, persist = true) {
+  let namedColor = wolfColors[color] ? color : null;
+  const customHex = /^#[\da-f]{6}$/i.test(color) ? color : null;
+  if (!namedColor && !customHex) namedColor = 'blue';
+  const selectedHex = namedColor ? wolfColors[namedColor].hex : customHex || wolfColors.blue.hex;
+  const { hue, saturation } = getWolfColorHsl(selectedHex);
+  island.dataset.wolfColor = namedColor || 'custom';
+  island.style.setProperty('--wolf-hue', `${(hue - 220 + 360) % 360}deg`);
+  island.style.setProperty('--wolf-grayscale', saturation < 0.08 ? '1' : '0');
+  island.style.setProperty(
+    '--wolf-saturation',
+    String(Math.min(1.25, Math.max(0.65, saturation / 0.85))),
+  );
+  island.style.setProperty('--wolf-glow', `${selectedHex}b8`);
+  document.querySelector('#wolf-color-current').textContent = namedColor
+    ? wolfColors[namedColor].label
+    : 'Personalizada';
+  customWolfColorInput.value = selectedHex;
+  wolfColorOptions.forEach((option) =>
+    option.setAttribute(
+      'aria-pressed',
+      String(
+        option.dataset.wolfColor === namedColor ||
+          (option.classList.contains('wolf-custom-color') && !namedColor),
+      ),
+    ),
+  );
+  if (persist) {
+    try {
+      localStorage.setItem('ilha-wolf-color', namedColor || selectedHex);
+    } catch {}
+  }
+}
+wolfColorOptions.forEach(
+  (option) =>
+    option.dataset.wolfColor &&
+    option.addEventListener('click', () => setWolfColor(option.dataset.wolfColor)),
+);
+customWolfColorInput.addEventListener('input', (event) => setWolfColor(event.target.value));
+let savedWolfColor = 'blue';
+try {
+  savedWolfColor = localStorage.getItem('ilha-wolf-color') || 'blue';
+} catch {}
+setWolfColor(savedWolfColor, false);
+
+const wolfAvatars = {
+  male: './assets/cyber-wolf.png',
+  female: './assets/cyber-wolf-female.png',
+};
+const wolfAvatarOptions = document.querySelectorAll('.wolf-avatar-option');
+function setWolfAvatar(avatar, persist = true) {
+  if (!Object.hasOwn(wolfAvatars, avatar)) avatar = 'male';
+  document.querySelectorAll('.wolf-mascot, .mascot-emergence img').forEach((image) => {
+    image.src = wolfAvatars[avatar];
+    image.alt = avatar === 'female' ? 'Lobinha cibernética' : 'Lobinho cibernético';
+  });
+  wolfAvatarOptions.forEach((option) =>
+    option.setAttribute('aria-pressed', String(option.dataset.wolfAvatar === avatar)),
+  );
+  if (persist) {
+    try {
+      localStorage.setItem('ilha-wolf-avatar', avatar);
+    } catch {}
+  }
+}
+wolfAvatarOptions.forEach((option) =>
+  option.addEventListener('click', () => setWolfAvatar(option.dataset.wolfAvatar)),
+);
+let savedWolfAvatar = 'male';
+try {
+  savedWolfAvatar = localStorage.getItem('ilha-wolf-avatar') || 'male';
+} catch {}
+setWolfAvatar(savedWolfAvatar, false);
+
 function updateLocalClock() {
   const now = new Date();
   document.querySelector('#local-clock').textContent = now.toLocaleTimeString('pt-BR', {
@@ -135,6 +161,8 @@ let expanded = false,
   polling = null,
   leaveTimer = null,
   autoCollapseTimer = null,
+  notificationToastTimer = null,
+  notificationToastPending = false,
   autoExpandUntil = 0;
 const playback = { position: 0, duration: 0, playing: false, syncedAt: 0 };
 const progressFill = document.querySelector('#progress');
@@ -167,6 +195,13 @@ function animateProgress() {
 }
 requestAnimationFrame(animateProgress);
 let expandToken = 0;
+let mascotMoodTimer = null;
+function reactMascotToEvent(mood) {
+  island.dataset.mascotMood = mood;
+  clearTimeout(mascotMoodTimer);
+  mascotMoodTimer = setTimeout(() => delete island.dataset.mascotMood, 1500);
+}
+
 function setExpanded(value, force = false) {
   if (islandHidden) return;
   const next = Boolean(value);
@@ -190,17 +225,44 @@ function hideIsland() {
   expanded = false;
   clearTimeout(leaveTimer);
   clearTimeout(autoCollapseTimer);
+  clearTimeout(notificationToastTimer);
+  hideMascotToast();
   autoExpandUntil = 0;
   document.querySelector('#timer-message').hidden = true;
   island.classList.remove('expanded');
   island.classList.add('hidden-handle');
   window.ilha?.hideIsland();
 }
-function restoreIsland() {
+function hideMascotToast() {
+  const toast = document.querySelector('#mascot-toast');
+  if (!toast) return;
+  toast.hidden = true;
+  island.classList.remove('mascot-speaking');
+  window.ilha?.setMascotToast(false);
+}
+function showStartupGreeting() {
+  if (islandHidden || notificationToastPending) return;
+  const hour = new Date().getHours();
+  const greeting =
+    hour >= 5 && hour < 12
+      ? 'Bom dia, tudo bem?'
+      : hour >= 12 && hour < 18
+        ? 'Boa tarde, tudo bem?'
+        : 'Boa noite, tudo bem?';
+  const toast = document.querySelector('#mascot-toast');
+  document.querySelector('#mascot-toast-source').textContent = 'Lobinho';
+  document.querySelector('#mascot-toast-detail').textContent = greeting;
+  toast.hidden = false;
+  Promise.resolve(window.ilha?.setMascotToast(true)).then(() => {
+    if (!toast.hidden) island.classList.add('mascot-speaking');
+  });
+  setTimeout(hideMascotToast, 3000);
+}
+function restoreIsland(expandAfterRestore = true) {
   islandHidden = false;
   island.classList.remove('hidden-handle');
   window.ilha?.restoreIsland();
-  setExpanded(true);
+  if (expandAfterRestore) setExpanded(true);
 }
 document.querySelector('#hide-island').addEventListener('click', (event) => {
   event.stopPropagation();
@@ -228,6 +290,12 @@ function getAppIcon(source) {
 function showTimedAlert(title, body, source = 'Temporizador', showSystemNotification = true) {
   const returnToHiddenState = islandHidden;
   const banner = document.querySelector('#attention-banner');
+  const isTimerAlert = source.toLowerCase().includes('temporizador');
+  reactMascotToEvent(isTimerAlert ? 'celebrate' : 'attention');
+  clearTimeout(autoCollapseTimer);
+  clearTimeout(notificationToastTimer);
+  hideMascotToast();
+  notificationToastPending = false;
 
   // Ícone do app
   const appInfo = getAppIcon(source);
@@ -235,8 +303,13 @@ function showTimedAlert(title, body, source = 'Temporizador', showSystemNotifica
   iconEl.textContent = appInfo.emoji;
   iconEl.style.background = appInfo.color;
 
-  // Remetente e conteúdo
-  document.querySelector('#attention-source').textContent = appInfo.label;
+  // Título claro do pop-up, aplicativo de origem e conteúdo
+  document.querySelector('#attention-kind').textContent = isTimerAlert
+    ? 'Aviso do temporizador'
+    : 'Nova mensagem';
+  const sourceLabel = document.querySelector('#attention-source');
+  sourceLabel.textContent = appInfo.label;
+  sourceLabel.hidden = isTimerAlert;
 
   // Horário da notificação
   const now = new Date();
@@ -249,21 +322,46 @@ function showTimedAlert(title, body, source = 'Temporizador', showSystemNotifica
   document.querySelector('#attention-title').textContent = title;
   document.querySelector('#attention-body').textContent = body;
 
-  banner.hidden = false;
+  banner.hidden = isTimerAlert;
   const message = document.querySelector('#timer-message');
   message.hidden = true;
-  if (islandHidden) restoreIsland();
-  autoExpandUntil = Date.now() + 8000;
-  setExpanded(true, true);
-  if (showSystemNotification) window.ilha?.notify(title, body);
-  clearTimeout(autoCollapseTimer);
-  autoCollapseTimer = setTimeout(() => {
-    autoExpandUntil = 0;
-    banner.hidden = true;
-    message.hidden = true;
-    if (returnToHiddenState) hideIsland();
-    else setExpanded(false);
-  }, 8000);
+  if (islandHidden) restoreIsland(false);
+
+  const expandWithAlert = () => {
+    clearTimeout(notificationToastTimer);
+    notificationToastPending = false;
+    hideMascotToast();
+    autoExpandUntil = Date.now() + 8000;
+    setExpanded(true, true);
+    if (showSystemNotification) window.ilha?.notify(title, body);
+    autoCollapseTimer = setTimeout(() => {
+      autoExpandUntil = 0;
+      banner.hidden = true;
+      message.hidden = true;
+      if (returnToHiddenState) hideIsland();
+      else setExpanded(false);
+    }, 8000);
+  };
+
+  const wasExpanded = expanded;
+  setExpanded(false);
+  notificationToastPending = true;
+  const showWolfToast = () => {
+    const toast = document.querySelector('#mascot-toast');
+    document.querySelector('#mascot-toast-source').textContent = isTimerAlert
+      ? 'Temporizador'
+      : appInfo.label;
+    document.querySelector('#mascot-toast-detail').textContent = isTimerAlert
+      ? 'Seu tempo terminou!'
+      : [title, body].filter(Boolean).join(' · ');
+    toast.hidden = false;
+    Promise.resolve(window.ilha?.setMascotToast(true)).then(() => {
+      if (!toast.hidden) island.classList.add('mascot-speaking');
+    });
+    notificationToastTimer = setTimeout(expandWithAlert, 3000);
+  };
+  if (wasExpanded) notificationToastTimer = setTimeout(showWolfToast, 650);
+  else showWolfToast();
 }
 const gmailNotificationToggle = document.querySelector('#notify-gmail'),
   whatsappNotificationToggle = document.querySelector('#notify-whatsapp'),
@@ -350,37 +448,43 @@ function renderInbox() {
   const badge = document.querySelector('#messages-badge');
   badge.textContent = String(unread.length);
   badge.hidden = unread.length === 0;
+  const compactBadge = document.querySelector('#compact-notification-count');
+  compactBadge.textContent = unread.length > 9 ? '9+' : String(unread.length);
+  compactBadge.hidden = unread.length === 0;
+  document.querySelector('.compact-notification-indicator').title = unread.length
+    ? `${unread.length} notificações não lidas`
+    : 'Notificações';
   inboxList.replaceChildren(
     ...inboxItems
       .filter((item) => !item.read)
       .slice(0, 12)
       .map((item) => {
-      const li = document.createElement('li');
-      li.className = item.read ? 'read' : '';
-      const head = document.createElement('strong');
-      head.textContent = `${getAppIcon(item.source).emoji} ${item.title}`;
-      const text = document.createElement('span');
-      text.textContent = item.body;
-      const time = document.createElement('small');
-      time.textContent = item.time;
-      const foot = document.createElement('div');
-      foot.className = 'inbox-foot';
-      foot.append(time);
-      if (!item.read) {
-        const mark = document.createElement('button');
-        mark.type = 'button';
-        mark.className = 'inbox-mark';
-        mark.textContent = '✓ lida';
-        mark.title = 'Marcar como lida';
-        mark.addEventListener('click', () => {
-          item.read = true;
-          renderInbox();
-        });
-        foot.append(mark);
-      }
-      li.append(head, text, foot);
-      return li;
-    }),
+        const li = document.createElement('li');
+        li.className = item.read ? 'read' : '';
+        const head = document.createElement('strong');
+        head.textContent = `${getAppIcon(item.source).emoji} ${item.title}`;
+        const text = document.createElement('span');
+        text.textContent = item.body;
+        const time = document.createElement('small');
+        time.textContent = item.time;
+        const foot = document.createElement('div');
+        foot.className = 'inbox-foot';
+        foot.append(time);
+        if (!item.read) {
+          const mark = document.createElement('button');
+          mark.type = 'button';
+          mark.className = 'inbox-mark';
+          mark.textContent = '✓ lida';
+          mark.title = 'Marcar como lida';
+          mark.addEventListener('click', () => {
+            item.read = true;
+            renderInbox();
+          });
+          foot.append(mark);
+        }
+        li.append(head, text, foot);
+        return li;
+      }),
   );
 }
 renderInbox();
@@ -406,7 +510,7 @@ window.ilha
   })
   .catch((error) => renderNotificationStatus('error', error.message));
 island.addEventListener('mouseenter', () => {
-  if (islandHidden) return;
+  if (islandHidden || notificationToastPending) return;
   clearTimeout(leaveTimer);
   setExpanded(true);
 });
@@ -452,7 +556,12 @@ function finishTimer() {
   timerMinutes.disabled = false;
   timerSeconds.disabled = false;
   document.querySelector('#timer-state').textContent = 'Finalizado';
-  showTimedAlert('Temporizador concluído', 'Seu tempo terminou. Faça uma pausa.');
+  showTimedAlert(
+    'Temporizador concluído',
+    'Seu tempo terminou. Faça uma pausa.',
+    'Temporizador',
+    false,
+  );
 }
 function updateTimer() {
   timerRemaining = Math.max(0, timerDeadline - Date.now());
@@ -827,5 +936,6 @@ document.querySelector('#city-form').addEventListener('submit', async (event) =>
     button.textContent = 'Buscar cidade';
   }
 });
+setTimeout(showStartupGreeting, 1200);
 updateWeather();
 setInterval(updateWeather, 30 * 60 * 1000);
