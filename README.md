@@ -25,6 +25,43 @@
 
 A Ilha para Windows é um aplicativo desktop feito com Electron. A cápsula fica centralizada junto ao topo da tela, tem fundo transparente ao redor, permanece sobre as outras janelas e inicia recolhida. Ao passar o mouse, expande para mostrar os módulos; ao tirar o cursor, recolhe novamente. Há três modos de aparência recolhida, personalização do mascote, módulos de música e utilitários. O botão de ocultar libera a área superior e o botão **×**, mostrado no modo expandido, encerra o aplicativo. O lobinho também cumprimenta ao iniciar, conforme o horário local. O aplicativo não inicia automaticamente com o Windows por padrão.
 
+## Prévia do aplicativo
+
+<table>
+<tr>
+  <td align="center"><img src="docs/screenshots/ilha-recolhida.png" alt="Ilha recolhida — aparência completa" width="240" /><br /><sub>Ilha recolhida — aparência completa</sub></td>
+  <td align="center"><img src="docs/screenshots/recolhida-minimalista.png" alt="Ilha recolhida — aparência minimalista" width="240" /><br /><sub>Ilha recolhida — aparência minimalista</sub></td>
+  <td align="center"><img src="docs/screenshots/recolhida-hora-clima.png" alt="Ilha recolhida — horário e clima" width="240" /><br /><sub>Ilha recolhida — horário e clima</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/screenshots/ilha-expandida.png" alt="Painel expandido" width="240" /><br /><sub>Painel expandido</sub></td>
+  <td align="center"><img src="docs/screenshots/spotify-conectar.png" alt="Spotify — conectar conta" width="240" /><br /><sub>Spotify — conectar conta</sub></td>
+  <td align="center"><img src="docs/screenshots/spotify-conectado.png" alt="Spotify conectado" width="240" /><br /><sub>Spotify conectado</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/screenshots/temporizador-ativo.png" alt="Temporizador em execução" width="240" /><br /><sub>Temporizador em execução</sub></td>
+  <td align="center"><img src="docs/screenshots/temporizador-pausado.png" alt="Temporizador pausado" width="240" /><br /><sub>Temporizador pausado</sub></td>
+  <td align="center"><img src="docs/screenshots/notificacoes-ativas.png" alt="Preferências de notificações" width="240" /><br /><sub>Preferências de notificações</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/screenshots/mensagens-nao-lidas.png" alt="Mensagem não lida" width="240" /><br /><sub>Mensagem não lida</sub></td>
+  <td align="center"><img src="docs/screenshots/alerta-whatsapp.png" alt="Alerta do WhatsApp com Lobinho" width="240" /><br /><sub>Alerta do WhatsApp com Lobinho</sub></td>
+  <td align="center"><img src="docs/screenshots/alerta-temporizador.png" alt="Alerta de fim do temporizador" width="240" /><br /><sub>Alerta de fim do temporizador</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/screenshots/saudacao-lobinho.png" alt="Saudação com Lobinho" width="240" /><br /><sub>Saudação com Lobinho</sub></td>
+  <td align="center"><img src="docs/screenshots/mascote-lobinho.png" alt="Personalização — Lobinho" width="240" /><br /><sub>Personalização — Lobinho</sub></td>
+  <td align="center"><img src="docs/screenshots/mascote-lobinha.png" alt="Personalização — Lobinha" width="240" /><br /><sub>Personalização — Lobinha</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="docs/screenshots/cor-personalizada.png" alt="Personalização de cor" width="240" /><br /><sub>Personalização de cor</sub></td>
+  <td></td>
+  <td></td>
+</tr>
+</table>
+
+<sub>Prévia visual da interface da versão 1.5.1. Música, horário, clima, localização e mensagens exibidos são dados fictícios de demonstração.</sub>
+
 ## Funções
 
 - **Spotify:** conexão por OAuth com PKCE, exibição da faixa e da capa, progresso da música e controles para voltar, pausar/reproduzir e avançar. Os controles para faixa anterior, reproduzir/pausar e próxima faixa aparecem quando a ilha está expandida. A posição atual e o tempo restante são exibidos acima da barra de progresso. Ao lado do título da música há um indicador do estado da conexão (Conectado, Desconectado ou Offline), visível também com a ilha recolhida. A reprodução pela API do Spotify exige uma conta Premium.
