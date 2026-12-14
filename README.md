@@ -64,6 +64,14 @@ A Ilha para Windows é um aplicativo desktop feito com Electron. A cápsula fica
 
 <sub>Prévia visual da interface da versão 1.5.1. Música, horário, clima, localização e mensagens exibidos são dados fictícios de demonstração.</sub>
 
+## Mascotes
+
+<p align="center">
+  <img src="docs/screenshots/lobinho-isolado.png" alt="Lobinho cibernético, imagem isolada" width="300" />
+  <img src="docs/screenshots/lobinha-isolada.png" alt="Lobinha cibernética, imagem isolada" width="300" />
+</p>
+
+<p align="center"><sub>Lobinho e Lobinha sem elementos da interface do aplicativo.</sub></p>
 ## Funções
 
 - **Spotify:** conexão por OAuth com PKCE, exibição da faixa e da capa, progresso da música e controles para voltar, pausar/reproduzir e avançar. Os controles para faixa anterior, reproduzir/pausar e próxima faixa aparecem quando a ilha está expandida. A posição atual e o tempo restante são exibidos acima da barra de progresso. Ao lado do título da música há um indicador do estado da conexão (Conectado, Desconectado ou Offline), visível também com a ilha recolhida. A reprodução pela API do Spotify exige uma conta Premium.
