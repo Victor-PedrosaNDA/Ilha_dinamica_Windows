@@ -80,6 +80,10 @@ function setWolfColor(color, persist = true) {
     '--wolf-saturation',
     String(Math.min(1.25, Math.max(0.65, saturation / 0.85))),
   );
+  island.style.setProperty('--island-accent', selectedHex);
+  island.style.setProperty('--island-accent-soft', `${selectedHex}14`);
+  island.style.setProperty('--island-accent-border', `${selectedHex}62`);
+  island.style.setProperty('--island-accent-glow', `${selectedHex}3a`);
   island.style.setProperty('--wolf-glow', `${selectedHex}b8`);
   document.querySelector('#wolf-color-current').textContent = namedColor
     ? wolfColors[namedColor].label
@@ -113,8 +117,8 @@ try {
 setWolfColor(savedWolfColor, false);
 
 const wolfAvatars = {
-  male: './assets/cyber-wolf.png',
-  female: './assets/cyber-wolf-female.png',
+  male: './assets/cyber-wolf-headphones.png',
+  female: './assets/cyber-wolf-female-headphones.png',
 };
 const wolfAvatarOptions = document.querySelectorAll('.wolf-avatar-option');
 function setWolfAvatar(avatar, persist = true) {

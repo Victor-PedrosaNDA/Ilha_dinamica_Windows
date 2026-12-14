@@ -27,6 +27,10 @@ body {
   --wolf-saturation: 1;
   --wolf-brightness: 1;
   --wolf-glow: #1845a055;
+  --island-accent: #2463ff;
+  --island-accent-soft: #2463ff14;
+  --island-accent-border: #2463ff62;
+  --island-accent-glow: #2463ff3a;
   position: relative;
   width: 100%;
   min-height: 74px;
@@ -1714,6 +1718,7 @@ button:disabled:hover {
 .timer-notifications-row > .feature-card {
   width: 100%;
 }
+
 .island .extras > * {
   opacity: 0;
   transform: translateY(-10px);
@@ -2809,4 +2814,164 @@ button:disabled:hover {
 }
 .island::after {
   background: linear-gradient(145deg, #050506 0%, #000 52%, #040405 100%);
+}
+/* A cor escolhida para o mascote também dá identidade à ilha, sem tingir o fundo. */
+.island {
+  border-color: var(--island-accent-soft);
+  box-shadow:
+    0 16px 40px #000a,
+    0 0 18px var(--island-accent-glow),
+    inset 0 1px #ffffff09;
+}
+
+.island::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--island-accent) 18%,
+    var(--island-accent) 82%,
+    transparent
+  );
+  box-shadow: 0 0 12px var(--island-accent-glow);
+}
+
+.feature-card:hover {
+  border-color: var(--island-accent-border);
+  background: var(--island-accent-soft);
+}
+
+.closed-style-option[aria-pressed='true'],
+.wolf-color-option[aria-pressed='true'],
+.wolf-avatar-option[aria-pressed='true'] {
+  border-color: var(--island-accent-border);
+  box-shadow: inset 0 0 0 1px var(--island-accent-soft);
+  background: var(--island-accent-soft);
+}
+
+.wolf-color-current {
+  color: var(--island-accent);
+}
+
+.mascot-toast-bubble {
+  border-color: var(--island-accent-border);
+  box-shadow:
+    0 8px 24px #0009,
+    0 0 16px var(--island-accent-glow),
+    inset 0 1px #ffffff12;
+}
+
+.mascot-toast-bubble::before {
+  border-color: var(--island-accent-border);
+}
+.island::after {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--island-accent-soft), transparent 58%),
+    linear-gradient(145deg, #050506 0%, #000 52%, #040405 100%);
+}
+
+/* Acabamento refinado dos cartões e ícones, coordenado com a cor do mascote. */
+.feature-card {
+  border-color: #ffffff20;
+  background: linear-gradient(150deg, #ffffff10 0%, #ffffff07 48%, #ffffff04 100%);
+  box-shadow:
+    inset 0 1px #ffffff0b,
+    0 5px 16px #0003;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.feature-card:hover {
+  border-color: var(--island-accent-border);
+  background: linear-gradient(145deg, var(--island-accent-soft), #ffffff09 48%, #ffffff05);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 8px 22px #0006,
+    0 0 12px var(--island-accent-glow);
+}
+
+.feature-icon {
+  border-color: var(--island-accent-border);
+  background: var(--island-accent-soft);
+  color: var(--island-accent);
+}
+/* A cor escolhida fica visível mesmo sem hover, no aro, nos cartões e no Lobinho. */
+.island {
+  border-color: var(--island-accent-border);
+  box-shadow:
+    0 16px 40px #000a,
+    0 0 24px var(--island-accent-glow),
+    inset 0 1px #ffffff12;
+}
+
+.island::before {
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--island-accent) 12%,
+    var(--island-accent) 88%,
+    transparent
+  );
+  box-shadow: 0 0 18px var(--island-accent-glow);
+}
+
+.feature-card {
+  position: relative;
+  border-color: var(--island-accent-border);
+  background: linear-gradient(145deg, #131419, #090a0d 65%, #050506);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 6px 20px #0007,
+    0 0 10px var(--island-accent-glow);
+}
+
+.feature-card::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--island-accent) 22%,
+    var(--island-accent) 78%,
+    transparent
+  );
+  box-shadow: 0 0 12px var(--island-accent-glow);
+  content: '';
+  pointer-events: none;
+}
+
+.feature-card:hover {
+  background: linear-gradient(145deg, #181a20, #0b0c10 68%, #060607);
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 9px 24px #0008,
+    0 0 18px var(--island-accent-glow);
+}
+
+.feature-icon {
+  border-color: var(--island-accent-border);
+  background: var(--island-accent-soft);
+  color: var(--island-accent);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 0 10px var(--island-accent-glow);
+}
+
+.wolf-mascot,
+.island:not(.expanded) .wolf-mascot,
+.island.expanded .wolf-mascot {
+  width: 40px;
+  height: 40px;
+  filter: hue-rotate(var(--wolf-hue)) saturate(var(--wolf-saturation))
+    grayscale(var(--wolf-grayscale, 0)) brightness(var(--wolf-brightness))
+    drop-shadow(0 2px 8px var(--wolf-glow)) drop-shadow(0 0 5px var(--island-accent-glow));
 }
